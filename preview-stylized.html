@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview Proporsi: Blocky Klasik vs Blocky Chibi Tinggi</title>
+  <meta name="color-scheme" content="dark">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-a: #243248;
+      --bg-b: #0c121e;
+      --panel: rgba(15, 22, 36, 0.88);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef4fa;
+      --muted: #94a3b8;
+      --accent: #14b8b2;
+      --accent-soft: rgba(20, 184, 178, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--bg-a), var(--bg-b) 86%);
+      color: var(--text);
+      font: 13px/1.4 "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 16px;
+      border-radius: 99px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      z-index: 10;
+      max-width: calc(100vw - 24px);
+    }
+    .top-bar strong { font-size: 13px; white-space: nowrap; }
+    .top-bar span { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      white-space: nowrap;
+    }
+    .labels {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      pointer-events: none;
+      text-align: center;
+      z-index: 5;
+    }
+    .label-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(12, 18, 30, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .label-pill strong { display: block; font-size: 12px; }
+    .label-pill small { color: var(--muted); font-size: 10.5px; }
+    .label-pill.hi { border-color: rgba(20, 184, 178, 0.65); }
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      z-index: 10;
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 8px;
+      border-right: 1px solid var(--border);
+      flex: none;
+    }
+    .ctrl-group:last-child { border-right: 0; padding-right: 0; }
+    .ctrl-label { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-right: 3px; text-transform: uppercase; }
+    button {
+      font: 600 11.5px/1 inherit;
+      color: var(--text);
+      background: rgba(31, 43, 66, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: rgba(45, 62, 94, 0.95); }
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #042122;
+      border-color: #2dd4bf;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <strong>Preview: Blocky Klasik vs Blocky Chibi Tinggi (Tetap Berisi & Chibi!)</strong>
+    <span>Geser putar 360° • Scroll zoom • Bandingkan tinggi kaki & lengan</span>
+    <a class="back-link" href="index.html">← Kembali ke Studio</a>
+  </div>
+
+  <div class="labels">
+    <div class="label-pill">
+      <strong>1. Blocky Klasik (Sekarang)</strong>
+      <small>Rasio ~3,6 kepala • Kaki & lengan pendek</small>
+    </div>
+    <div class="label-pill hi">
+      <strong>2. Blocky Chibi Tinggi (Netral)</strong>
+      <small id="lbl-ratio-m">Rasio ~4,0 kepala • Tetap gemoy, kaki & tangan lebih panjang</small>
+    </div>
+    <div class="label-pill hi">
+      <strong>3. Blocky Chibi Tinggi (Siswi SMA)</strong>
+      <small id="lbl-ratio-f">Tetap berisi & imut • Kaki & lengan lebih jenjang</small>
+    </div>
+  </div>
+
+  <div class="controls" role="toolbar" aria-label="Kontrol Preview Blocky Chibi Tinggi">
+    <div class="ctrl-group" id="g-ratio">
+      <span class="ctrl-label">Tinggi</span>
+      <button type="button" data-ratio="chibi40" aria-pressed="true">4,0 Kepala (Chibi Pas)</button>
+      <button type="button" data-ratio="chibi43" aria-pressed="false">4,25 Kepala (Lebih Tinggi)</button>
+    </div>
+    <div class="ctrl-group" id="g-anim">
+      <span class="ctrl-label">Gerak</span>
+      <button type="button" data-anim="idle" aria-pressed="true">Santai</button>
+      <button type="button" data-anim="walk" aria-pressed="false">Jalan</button>
+      <button type="button" data-anim="sit" aria-pressed="false">Duduk 90°</button>
+      <button type="button" data-anim="talk" aria-pressed="false">Bicara</button>
+      <button type="button" data-anim="jump" aria-pressed="false">Lompat</button>
+    </div>
+    <div class="ctrl-group" id="g-shader">
+      <span class="ctrl-label">Gaya</span>
+      <button type="button" data-shader="matte" aria-pressed="true">Matte</button>
+      <button type="button" data-shader="vinyl" aria-pressed="false">Vinyl</button>
+      <button type="button" data-shader="toon" aria-pressed="false">Toon</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/face.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/BlockyActor.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const T = THREE;
+    const BS = window.BlockyStudio;
+    if (T.ColorManagement) T.ColorManagement.legacyMode = false;
+
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    document.body.prepend(renderer.domElement);
+
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(28, 1, 0.1, 140);
+
+    // Studio Environment & 3-Point Lighting
+    const pmrem = new T.PMREMGenerator(renderer);
+    const env = new T.Scene();
+    env.background = new T.Color(0x586274);
+    [[0xfff0dc, 4, -6, 5, 5], [0xcfe4ff, 2.5, 7, 2, 2], [0xffffff, 3, 0, 8, -2]].forEach(([c, i, x, y, z]) => {
+      const m = new T.Mesh(new T.BoxGeometry(4, 4, 4), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i) }));
+      m.position.set(x, y, z);
+      env.add(m);
+    });
+    scene.environment = pmrem.fromScene(env, 0.04).texture;
+
+    scene.add(new T.HemisphereLight(0xdceeff, 0x4a3a35, 0.52));
+    const key = new T.DirectionalLight(0xffe8d2, 1.78);
+    key.position.set(-5, 11, 9);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 4;
+    key.shadow.normalBias = 0.025;
+    Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, far: 38 });
+    scene.add(key);
+
+    const rim1 = new T.DirectionalLight(0x74d8ff, 1.40);
+    rim1.position.set(7, 6, -6);
+    scene.add(rim1);
+    const rim2 = new T.DirectionalLight(0xffb26b, 0.80);
+    rim2.position.set(-7, 4, -5);
+    scene.add(rim2);
+
+    const floor = new T.Mesh(new T.PlaneGeometry(44, 44), new T.ShadowMaterial({ opacity: 0.24 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new T.GridHelper(26, 26, 0x2dd4bf, 0x1e293b);
+    grid.position.y = -0.01;
+    grid.material.opacity = 0.22;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    const tex = BS.createProceduralTextures(T);
+
+    // =========================================================================
+    // MODEL 1 (LEFT): Blocky Klasik (Sekarang — rasio ~3,6 kepala)
+    // =========================================================================
+    const classicActor = BS.createBlockyActor(T, {
+      ...BS.DEFAULT_CONFIG,
+      pose: 'santai',
+      anim: 'idle'
+    });
+    classicActor.root.position.set(-3.75, 0, 0);
+    scene.add(classicActor.root);
+
+    // =========================================================================
+    // MODEL 2 & 3: CHUNKY CHIBI-TALL BLOCKY (~4.0 Kepala — tetap berisi & imut!)
+    // =========================================================================
+    function createChibiTallBlocky(variant) {
+      const isFem = variant === 'feminine';
+      const root = new T.Group();
+      const bounce = new T.Group();
+      root.add(bounce);
+
+      const matMap = {};
+      const toonMap = {};
+      const bindings = [];
+      const parts = [];
+      const outlines = [];
+
+      function mkMat(k, col, rough, bumpTex = tex.fine, bump = 0.004, map = null) {
+        matMap[k] = new T.MeshStandardMaterial({
+          color: col, map, roughness: rough, roughnessMap: bumpTex, bumpMap: bumpTex, bumpScale: bump,
+          vertexColors: true, envMapIntensity: 0.72
+        });
+        toonMap[k] = new T.MeshToonMaterial({ color: col, map, gradientMap: tex.toonGrad, vertexColors: true });
+      }
+
+      const torsoCanvas = document.createElement('canvas');
+      torsoCanvas.width = torsoCanvas.height = 512;
+      BS.paintTorsoCanvas(T, torsoCanvas, isFem
+        ? { ...BS.DEFAULT_CONFIG, costume: 'seragam_sma', shirt: '#f8fafc' }
+        : { ...BS.DEFAULT_CONFIG, shirt: '#14b8b2', pattern: 'polos' });
+      const torsoMap = new T.CanvasTexture(torsoCanvas);
+      torsoMap.encoding = T.sRGBEncoding;
+
+      mkMat('skin', 0xf4b78f, 0.65);
+      mkMat('hair', 0x1b1820, 0.48);
+      mkMat('shirtBody', 0xffffff, 0.94, tex.cloth, 0.012, torsoMap);
+      mkMat('sleeve', isFem ? 0xf8fafc : 0x14b8b2, 0.94, tex.cloth, 0.012);
+      mkMat('trim', isFem ? 0xe2e8f0 : 0x0d918e, 0.94, tex.cloth, 0.012);
+      mkMat('pants', isFem ? 0x64748b : 0x202c55, 0.94, tex.cloth, 0.012);
+      mkMat('socks', 0xf8fafc, 0.90, tex.cloth, 0.010);
+      mkMat('shoe', isFem ? 0x18181b : 0xf2f0ea, 0.55);
+      mkMat('sole', isFem ? 0xf8fafc : 0xbfc3c8, 0.80);
+      mkMat('laces', isFem ? 0xffffff : 0xbfc3c8, 0.78);
+      mkMat('stripe', isFem ? 0x64748b : 0x14b8b2, 0.55);
+      mkMat('hpBody', 0x14141a, 0.38);
+      mkMat('hpAccent', 0xffc41f, 0.36);
+      mkMat('hijab', 0xf8fafc, 0.88, tex.cloth, 0.011);
+      mkMat('white', 0xfafcff, 0.52);
+      mkMat('book', 0xa855f7, 0.45);
+      mkMat('bag', 0x6366f1, 0.85, tex.cloth, 0.010);
+      mkMat('bagStrap', 0x475569, 0.65);
+
+      const outlineMat = new T.MeshBasicMaterial({ color: 0x0b0f18, side: T.BackSide });
+
+      function add(p, g, k, x = 0, y = 0, z = 0, occ = true, wantOutline = true) {
+        if (!g.attributes.color) {
+          g.setAttribute('color', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+        }
+        const m = new T.Mesh(g, matMap[k]);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.userData.occ = occ;
+        p.add(m);
+        parts.push(m);
+        bindings.push({ mesh: m, key: k });
+        if (wantOutline) outlines.push({ mesh: m, om: null });
+        return m;
+      }
+
+      const box = (p, w, h, d, r, k, x = 0, y = 0, z = 0, occ = true, out = true) =>
+        add(p, BS.createBevelBox(T, w, h, d, r, 3), k, x, y, z, occ, out);
+
+      const grp = (p, x = 0, y = 0, z = 0) => {
+        const g = new T.Group();
+        g.position.set(x, y, z);
+        p.add(g);
+        return g;
+      };
+
+      function addLock(parent, a, b, c, r, k = 'hair') {
+        const curve = new T.QuadraticBezierCurve3(new T.Vector3(...a), new T.Vector3(...b), new T.Vector3(...c));
+        const g = new T.TubeGeometry(curve, 12, r, 8);
+        const q = g.attributes.position, v = new T.Vector3();
+        for (let i = 0; i <= 12; i++) {
+          const o = curve.getPointAt(i / 12);
+          const sc = Math.max(0.05, 1 - Math.pow(i / 12, 1.55));
+          for (let j = 0; j <= 8; j++) {
+            const idx = i * 9 + j;
+            v.fromBufferAttribute(q, idx).sub(o).multiplyScalar(sc).add(o);
+            q.setXYZ(idx, v.x, v.y, v.z);
+          }
+        }
+        g.computeVertexNormals();
+        return add(parent, g, k, 0, 0, 0, false, false);
+      }
+
+      // ---- 1. CHUNKY PELVIS BLOCK (y = 2.56 -> +20% taller legs than classic 2.14!) ----
+      const hipY = 2.56;
+      const torsoW = isFem ? 1.80 : 1.94;
+      const torsoD = isFem ? 1.02 : 1.10;
+      box(bounce, torsoW * 0.94, 0.36, torsoD * 0.94, 0.12, 'pants', 0, hipY + 0.04, 0, true, true);
+
+      // ---- 2. CHUNKY CHIBI LEGS — LONGER THAN CLASSIC, STILL FULL & CUTE! ----
+      const legs = [], knees = [];
+      const legW = isFem ? 0.78 : 0.86;
+      const legD = isFem ? 0.82 : 0.90;
+      const legX = isFem ? 0.44 : 0.48;
+
+      [-legX, legX].forEach((lx) => {
+        const hip = grp(bounce, lx, hipY, 0);
+        legs.push(hip);
+
+        // Upper thigh blocky box (0.04 .. -1.14)
+        box(hip, legW, 1.18, legD, 0.13, isFem ? 'skin' : 'pants', 0, -0.55, 0, true, true);
+
+        // Knee Pivot at y = -1.08 (overlapping bevel -> clean 90° bend!)
+        const knee = grp(hip, 0, -1.08, 0);
+        knees.push(knee);
+
+        if (isFem) {
+          box(knee, legW * 0.93, 0.56, legD * 0.93, 0.12, 'skin', 0, -0.24, 0, true, true);
+          box(knee, legW * 0.98, 0.62, legD * 0.98, 0.11, 'socks', 0, -0.80, 0, true, true);
+          box(knee, legW * 1.02, 0.055, legD * 1.02, 0.02, 'stripe', 0, -0.58, 0, false, false);
+          box(knee, legW * 1.02, 0.055, legD * 1.02, 0.02, 'stripe', 0, -0.68, 0, false, false);
+        } else {
+          box(knee, legW * 0.96, 1.14, legD * 0.96, 0.13, 'pants', 0, -0.53, 0, true, true);
+          box(knee, legW * 1.03, 0.18, legD * 1.03, 0.06, 'pants', 0, -1.02, 0, true, false);
+        }
+
+        // Chunky Chibi Sneaker (anchored at y = -1.24 -> sole bottom strictly y = 0.00!)
+        // Check: hipY 2.56 - 1.08 - 1.24 = 0.24; sole center -0.175, height 0.13 -> bottom = 0.24 - 0.175 - 0.065 = 0.00!
+        const foot = grp(knee, 0, -1.24, 0);
+        box(foot, legW + 0.08, 0.38, 1.18, 0.16, 'shoe', 0, 0, 0.13, true, true);
+        box(foot, legW + 0.12, 0.13, 1.24, 0.055, 'sole', 0, -0.175, 0.13, true, false);
+        box(foot, legW + 0.10, 0.085, 0.64, 0.035, 'stripe', 0, -0.03, -0.01, false, false);
+        for (let i = 0; i < 3; i++) {
+          box(foot, 0.44, 0.042, 0.065, 0.018, 'laces', 0, 0.195, 0.34 + i * 0.12, false, false);
+        }
+      });
+
+      // Flared pleated skirt for Siswi SMA
+      let skirtMesh = null;
+      if (isFem) {
+        const sk = grp(bounce, 0, hipY - 0.08, 0);
+        skirtMesh = add(sk, new T.CylinderGeometry(0.94, 1.42, 1.16, 26), 'pants', 0, -0.44, 0, true, true);
+        skirtMesh.scale.set(1.05, 1, 0.86);
+      }
+
+      // ---- 3. CHUNKY CHIBI TORSO (Slightly trimmer than fridge 2.18, still super cute!) ----
+      const torsoPivot = grp(bounce, 0, hipY + 0.08, 0);
+      const torso = grp(torsoPivot, 0, 1.00, 0);
+      const torsoH = 2.02;
+      const flare = (y) => 1 + 0.045 * (0.5 - y / torsoH); // gentle subtle t-shirt drape
+
+      const tg = BS.createBevelBox(T, torsoW, torsoH, torsoD, 0.20, 3);
+      const tp = tg.attributes.position;
+      for (let i = 0; i < tp.count; i++) {
+        const k = flare(tp.getY(i));
+        tp.setX(i, tp.getX(i) * k);
+        tp.setZ(i, tp.getZ(i) * k);
+      }
+      tg.computeVertexNormals();
+      add(torso, tg, 'shirtBody', 0, 0, 0, true, true);
+
+      box(torso, torsoW * 1.05, 0.13, torsoD * 1.06, 0.06, 'trim', 0, -0.94, 0, true, false);
+      const collar = add(torso, new T.TorusGeometry(0.41, 0.078, 10, 28), 'trim', 0, 1.01, 0, false, false);
+      collar.rotation.x = Math.PI / 2;
+      add(torso, new T.CylinderGeometry(0.36, 0.36, 0.34, 22), 'skin', 0, 1.08, 0, true, false);
+
+      if (!isFem) {
+        const dCan = document.createElement('canvas');
+        dCan.width = dCan.height = 512;
+        BS.paintDecals(dCan, document.createElement('canvas'), { ...BS.DEFAULT_CONFIG, num: '12' }, null);
+        const dTex = new T.CanvasTexture(dCan);
+        dTex.encoding = T.sRGBEncoding;
+        const dg = new T.PlaneGeometry(1.22, 1.22, 14, 14);
+        const dq = dg.attributes.position;
+        for (let i = 0; i < dq.count; i++) {
+          const x = dq.getX(i), y = dq.getY(i);
+          dq.setXYZ(i, x, y - 0.02, (torsoD * 0.5 + 0.014) * flare(y));
+        }
+        dg.computeVertexNormals();
+        torso.add(new T.Mesh(dg, new T.MeshStandardMaterial({ map: dTex, transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2 })));
+      } else {
+        const gBag = grp(torso, 0, 0.04, -torsoD * 0.5 - 0.22);
+        box(gBag, 1.32, 1.48, 0.52, 0.17, 'bag', 0, 0, -0.12, true, true);
+        [-0.55, 0.55].forEach((sx) => {
+          box(gBag, 0.20, 1.42, 0.10, 0.035, 'bagStrap', sx, 0.08, torsoD + 0.24, false, false);
+        });
+      }
+
+      // ---- 4. CHUNKY CHIBI ARMS — LONGER REACH (Hands reach cleanly past hips!) ----
+      const arms = [], elbows = [];
+      const armW = isFem ? 0.64 : 0.72;
+      const armD = isFem ? 0.68 : 0.76;
+      const shX = torsoW * 0.5 + armW * 0.5 + 0.03;
+
+      [-shX, shX].forEach((ax, idx) => {
+        const side = idx === 0 ? -1 : 1;
+        const sh = grp(torso, ax, 0.66, 0);
+        arms.push(sh);
+
+        // Upper arm blocky sleeve (0.09 .. -0.99)
+        box(sh, armW, 1.08, armD, 0.15, 'sleeve', 0, -0.45, 0, true, true);
+        if (!isFem) {
+          box(sh, armW + 0.04, 0.14, armD + 0.04, 0.055, 'trim', 0, -0.92, 0, true, false);
+        }
+
+        // Elbow pivot at y = -0.98
+        const el = grp(sh, 0, -0.98, 0);
+        elbows.push(el);
+
+        if (isFem) {
+          box(el, armW * 0.94, 0.96, armD * 0.94, 0.13, 'sleeve', 0, -0.42, 0, true, true);
+          box(el, armW * 0.98, 0.15, armD * 0.98, 0.055, 'trim', 0, -0.84, 0, false, false);
+        } else {
+          box(el, armW * 0.86, 1.00, armD * 0.86, 0.13, 'skin', 0, -0.44, 0, true, true);
+        }
+
+        // Chunky Chibi Hand + Thumb (y = -1.04 below elbow -> total reach 2.14!)
+        const hand = grp(el, 0, -1.04, 0);
+        box(hand, armW * 0.92, 0.44, armD * 0.92, 0.17, 'skin', 0, 0, 0, true, true);
+        box(hand, 0.20, 0.30, 0.26, 0.09, 'skin', -side * (armW * 0.50), 0.05, 0.12, true, false);
+
+        if (isFem && idx === 1) {
+          const bk = box(hand, 0.64, 0.82, 0.14, 0.035, 'book', 0.06, -0.04, 0.28, false, false);
+          bk.rotation.set(0.20, -0.15, 0.06);
+        }
+      });
+
+      // ---- 5. CHIBI BLOCKY HEAD (1.64 × 1.52 × 1.52 — keeps iconic cute chibi appeal!) ----
+      const headPivot = grp(torso, 0, 1.82, 0);
+      const head = grp(headPivot, 0, 0, 0);
+      const W = isFem ? 1.60 : 1.66;
+      const H = isFem ? 1.48 : 1.52;
+      const D = isFem ? 1.48 : 1.52;
+      const R = 0.34;
+      box(head, W, H, D, R, 'skin', 0, 0, 0, true, true);
+
+      const faceCan = document.createElement('canvas');
+      faceCan.width = faceCan.height = 1024;
+      BS.paintFaceCanvas(T, faceCan, {
+        ...BS.DEFAULT_CONFIG,
+        eyeShape: isFem ? 'anime' : 'bulat',
+        eyelashes: isFem ? 'halus' : 'none',
+        mouthShape: isFem ? 'senyum' : 'antusias',
+        blushIntensity: isFem ? 44 : 36
+      }, { blink: false, viseme: 'auto', lookX: 0, lookY: 0 });
+      const faceTex = new T.CanvasTexture(faceCan);
+      faceTex.encoding = T.sRGBEncoding;
+
+      const fg = new T.PlaneGeometry(W * 0.89, H * 0.92, 22, 22);
+      const fq = fg.attributes.position;
+      for (let i = 0; i < fq.count; i++) {
+        const x = fq.getX(i), y = fq.getY(i);
+        const dx = Math.max(Math.abs(x) - (W / 2 - R), 0);
+        const dy = Math.max(Math.abs(y) - (H / 2 - R), 0);
+        fq.setXYZ(i, x, y, D / 2 - R + Math.sqrt(Math.max(R * R - dx * dx - dy * dy, 0)) + 0.014);
+      }
+      fg.computeVertexNormals();
+      head.add(new T.Mesh(fg, new T.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2 })));
+
+      // ---- 6. HAIR + HEADPHONES (Neutral) OR OPEN-FRONT BLOCKY HIJAB (Fem) ----
+      if (!isFem) {
+        const s = 0.955; // clean proportional match for 1.66 head vs 1.74 classic head
+        const hGrp = grp(head, 0, 0, 0);
+        hGrp.scale.setScalar(s);
+        box(hGrp, 1.86, 0.56, 1.74, 0.26, 'hair', 0, 0.63, -0.03, true, true);
+        box(hGrp, 1.86, 1.30, 0.76, 0.32, 'hair', 0, 0.12, -0.54, true, false);
+        [-1, 1].forEach((sd) => {
+          box(hGrp, 0.22, 0.75, 1.0, 0.10, 'hair', sd * 0.83, 0.37, -0.20, true, false);
+          addLock(hGrp, [sd * 0.84, 0.60, 0.45], [sd * 1.02, 0.30, 0.62], [sd * 0.86, -0.08, 0.66], 0.16);
+        });
+        [-0.72, -0.52, -0.30, -0.08, 0.16, 0.40, 0.62].forEach((x, i) => {
+          addLock(hGrp, [x - 0.12, 0.82, 0.52], [x, 0.82, 1.08], [x + 0.20, [0.34, 0.48, 0.40, 0.55, 0.38, 0.50, 0.33][i], 0.88], 0.20);
+        });
+        for (let i = 0; i < 12; i++) {
+          const x = -0.66 + (i % 4) * 0.42, z = 0.44 - ((i / 4) | 0) * 0.42, j = Math.sin(i * 7.3);
+          addLock(hGrp, [x - 0.14, 0.74, z - 0.10], [x + 0.05, 1.18 + j * 0.10, z], [x + 0.36, 0.92 + j * 0.12, z + 0.20 + j * 0.10], 0.22);
+        }
+        const hpGrp = grp(head, 0, 0, 0);
+        hpGrp.scale.setScalar(0.955);
+        const hpArc = (k) => new T.CatmullRomCurve3(
+          [[-1.04, 0], [-1.09, 0.68], [-0.66, 1.11], [0, 1.22], [0.66, 1.11], [1.09, 0.68], [1.04, 0]].map(([x, y]) => new T.Vector3(x * k, y * k, 0))
+        );
+        add(hpGrp, new T.TubeGeometry(hpArc(1), 40, 0.10, 10), 'hpBody', 0, 0, 0, false, false);
+        add(hpGrp, new T.TubeGeometry(hpArc(1.075), 40, 0.04, 8), 'hpAccent', 0, 0, 0, false, false);
+        [-1, 1].forEach((sd) => {
+          box(hpGrp, 0.20, 0.80, 0.70, 0.095, 'hpBody', sd * 0.95, -0.08, 0, false, false);
+          box(hpGrp, 0.26, 0.68, 0.58, 0.12, 'hpBody', sd * 1.07, -0.08, 0, false, false);
+          box(hpGrp, 0.10, 0.52, 0.44, 0.048, 'hpAccent', sd * 1.20, -0.08, 0, false, false);
+          box(hpGrp, 0.06, 0.26, 0.20, 0.028, 'hpBody', sd * 1.255, -0.08, 0, false, false);
+        });
+      } else {
+        const hj = grp(head, 0, 0, 0);
+        hj.scale.setScalar(0.93);
+        box(hj, 1.98, 1.80, 1.30, 0.38, 'hijab', 0, 0.08, -0.31, true, true);
+        box(hj, 1.96, 0.46, 1.74, 0.20, 'hijab', 0, 0.77, -0.01, true, true);
+        box(hj, 1.60, 0.12, 0.24, 0.05, 'white', 0, 0.54, 0.67, false, false);
+        [-1, 1].forEach((sd) => {
+          box(hj, 0.28, 1.72, 1.54, 0.13, 'hijab', sd * 0.90, 0.04, 0.05, true, true);
+        });
+        box(hj, 1.84, 0.32, 1.38, 0.14, 'hijab', 0, -0.86, 0.07, true, false);
+        box(hj, 1.96, 1.02, 1.32, 0.22, 'hijab', 0, -1.32, 0.02, true, true);
+        box(hj, 0.38, 1.12, 0.15, 0.065, 'hijab', 0.54, -1.28, 0.68, false, false).rotation.z = -0.14;
+      }
+
+      // ---- Neutral Baked Ambient Occlusion ----
+      root.updateMatrixWorld(true);
+      const occ = parts.filter((o) => o.userData.occ).map((o) => {
+        o.geometry.computeBoundingBox();
+        return { o, b: o.geometry.boundingBox, inv: o.matrixWorld.clone().invert() };
+      });
+      const pv = new T.Vector3(), nv = new T.Vector3(), qv = new T.Vector3(), nm = new T.Matrix3();
+      parts.forEach((o) => {
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, col = g.attributes.color;
+        if (!P || !N || !col) return;
+        nm.getNormalMatrix(o.matrixWorld);
+        for (let i = 0; i < P.count; i++) {
+          pv.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+          nv.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
+          let s = 0;
+          for (const k of occ) {
+            if (k.o === o) continue;
+            qv.copy(pv).applyMatrix4(k.inv).clamp(k.b.min, k.b.max).applyMatrix4(k.o.matrixWorld).sub(pv);
+            const d = qv.length();
+            if (d < 0.30) s += (1 - d / 0.30) * (d < 0.001 ? 0.25 : Math.max(0, nv.dot(qv.divideScalar(d)))) * 0.38;
+          }
+          const v = 1 - Math.min(s, 0.38);
+          col.setXYZ(i, v, v, v);
+        }
+        col.needsUpdate = true;
+      });
+
+      // ---- Ratio Switch: 4.0 Heads (Chibi Pas) vs 4.25 Heads (Chibi Sedikit Lebih Tinggi) ----
+      function setRatio(mode) {
+        if (mode === 'chibi43') {
+          const lScale = 1.09;
+          const newHipY = hipY * lScale;
+          legs.forEach((l) => { l.position.y = newHipY; l.scale.set(1, lScale, 1); });
+          torsoPivot.position.y = newHipY + 0.08;
+          arms.forEach((a) => a.scale.set(1, 1.06, 1));
+          headPivot.scale.setScalar(0.96);
+          if (skirtMesh) skirtMesh.parent.position.y = newHipY - 0.08;
+        } else {
+          legs.forEach((l) => { l.position.y = hipY; l.scale.set(1, 1, 1); });
+          torsoPivot.position.y = hipY + 0.08;
+          arms.forEach((a) => a.scale.set(1, 1, 1));
+          headPivot.scale.setScalar(1.0);
+          if (skirtMesh) skirtMesh.parent.position.y = hipY - 0.08;
+        }
+      }
+
+      function setShader(mode) {
+        const isToon = mode === 'toon';
+        Object.keys(matMap).forEach((k) => {
+          const m = matMap[k];
+          m.roughness = mode === 'vinyl' ? 0.22 : (k === 'skin' ? 0.65 : 0.88);
+          m.envMapIntensity = mode === 'vinyl' ? 1.25 : 0.72;
+        });
+        bindings.forEach(({ mesh, key }) => { mesh.material = isToon ? toonMap[key] : matMap[key]; });
+        outlines.forEach((e) => {
+          if (!isToon) { if (e.om) e.om.visible = false; return; }
+          if (!e.om) {
+            const g = e.mesh.geometry.clone();
+            const sp = e.mesh.geometry.attributes.position, sn = e.mesh.geometry.attributes.normal, dp = g.attributes.position;
+            for (let i = 0; i < sp.count; i++) {
+              dp.setXYZ(i, sp.getX(i) + sn.getX(i) * 0.028, sp.getY(i) + sn.getY(i) * 0.028, sp.getZ(i) + sn.getZ(i) * 0.028);
+            }
+            dp.needsUpdate = true;
+            e.om = new T.Mesh(g, outlineMat);
+            e.mesh.add(e.om);
+          }
+          e.om.visible = true;
+        });
+      }
+
+      function setPoseTime(anim, t) {
+        const s = Math.sin, c = Math.cos;
+        if (anim === 'idle') {
+          bounce.position.y = s(t * 2.1) * 0.035;
+          torsoPivot.rotation.set(s(t * 2.1) * 0.02, s(t * 1.0) * 0.04, 0);
+          head.rotation.set(s(t * 2.1 - 0.4) * 0.025, s(t * 0.9) * 0.07, s(t * 1.1) * 0.025);
+          arms[0].rotation.set(s(t * 2.1) * 0.04, 0, -0.10 - s(t * 2.1) * 0.02);
+          arms[1].rotation.set(s(t * 2.1 + 0.5) * 0.04, 0, 0.10 + s(t * 2.1) * 0.02);
+          elbows[0].rotation.x = -0.12;
+          elbows[1].rotation.x = isFem ? -0.52 : -0.12;
+          legs[0].rotation.set(0, 0, -0.025);
+          legs[1].rotation.set(0, 0, 0.025);
+          knees[0].rotation.x = 0;
+          knees[1].rotation.x = 0;
+        } else if (anim === 'walk') {
+          const w = 4.6, sw = s(t * w), cw = c(t * w);
+          bounce.position.y = Math.abs(sw) * 0.10;
+          torsoPivot.rotation.set(0.06, sw * 0.10, cw * 0.03);
+          head.rotation.set(-0.04, -sw * 0.05, 0);
+          legs[0].rotation.set(sw * 0.46, 0, -0.02);
+          legs[1].rotation.set(-sw * 0.46, 0, 0.02);
+          knees[0].rotation.x = Math.max(0, -cw) * 0.62 + 0.06;
+          knees[1].rotation.x = Math.max(0, cw) * 0.62 + 0.06;
+          arms[0].rotation.set(-sw * 0.44, 0, -0.12);
+          arms[1].rotation.set(sw * 0.44, 0, 0.12);
+          elbows[0].rotation.x = -0.22 - Math.max(0, -sw) * 0.28;
+          elbows[1].rotation.x = -0.22 - Math.max(0, sw) * 0.28;
+        } else if (anim === 'sit') {
+          bounce.position.y = -1.10;
+          torsoPivot.rotation.set(-0.04 + s(t * 2) * 0.02, 0, 0);
+          head.rotation.set(0.05, s(t * 0.9) * 0.08, 0);
+          legs[0].rotation.set(-1.46, 0, -0.06);
+          legs[1].rotation.set(-1.46, 0, 0.06);
+          knees[0].rotation.x = 1.44;
+          knees[1].rotation.x = 1.44;
+          arms[0].rotation.set(-0.44, 0, -0.14);
+          arms[1].rotation.set(-0.44, 0, 0.14);
+          elbows[0].rotation.x = -0.68;
+          elbows[1].rotation.x = -0.68;
+        } else if (anim === 'talk') {
+          bounce.position.y = s(t * 3.0) * 0.03;
+          torsoPivot.rotation.set(s(t * 3) * 0.03, s(t * 1.4) * 0.10, 0);
+          head.rotation.set(s(t * 3.4) * 0.07, s(t * 1.3) * 0.12, c(t * 1.8) * 0.05);
+          arms[0].rotation.set(-0.38 + s(t * 3.2) * 0.22, 0, -0.24 - Math.abs(s(t * 1.6)) * 0.14);
+          arms[1].rotation.set(-0.48 + c(t * 2.8) * 0.26, 0, 0.26 + Math.abs(c(t * 1.4)) * 0.18);
+          elbows[0].rotation.x = -0.84 + s(t * 3.2) * 0.24;
+          elbows[1].rotation.x = -0.94 + c(t * 2.8) * 0.24;
+          legs[0].rotation.set(0, 0, -0.025);
+          legs[1].rotation.set(0, 0, 0.025);
+          knees[0].rotation.x = 0;
+          knees[1].rotation.x = 0;
+        } else if (anim === 'jump') {
+          const j = Math.abs(s(t * 3.8));
+          bounce.position.y = j * 0.72;
+          torsoPivot.rotation.set(0.08, -0.06, 0.04);
+          head.rotation.set(-0.10, 0.06, -0.04);
+          arms[0].rotation.set(-0.42, 0, -1.75 - j * 0.35);
+          arms[1].rotation.set(0.20, 0, 1.45 + j * 0.35);
+          elbows[0].rotation.x = -0.45;
+          elbows[1].rotation.x = -0.35;
+          legs[0].rotation.set(-0.52 * j, 0, -0.10);
+          legs[1].rotation.set(0.42 * j, 0, 0.10);
+          knees[0].rotation.x = 0.78 * j;
+          knees[1].rotation.x = 0.58 * j;
+        }
+      }
+
+      return { root, setRatio, setShader, setPoseTime };
+    }
+
+    const chibiMale = createChibiTallBlocky('neutral');
+    chibiMale.root.position.set(0.05, 0, 0);
+    scene.add(chibiMale.root);
+
+    const chibiFem = createChibiTallBlocky('feminine');
+    chibiFem.root.position.set(3.70, 0, 0);
+    scene.add(chibiFem.root);
+
+    // ---- Camera Orbit Controls ----
+    let yaw = 0.09, pitch = 0.08, dist = 20.6;
+    let tyaw = yaw, tpitch = pitch, tdist = dist;
+    let drag = null;
+    const dom = renderer.domElement;
+    dom.onpointerdown = (e) => { dom.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; dom.style.cursor = 'grabbing'; };
+    dom.onpointermove = (e) => {
+      if (!drag) return;
+      tyaw -= (e.clientX - drag.x) * 0.009;
+      tpitch = T.MathUtils.clamp(tpitch + (e.clientY - drag.y) * 0.007, -0.35, 0.78);
+      drag = { x: e.clientX, y: e.clientY };
+    };
+    dom.onpointerup = dom.onpointercancel = () => { drag = null; dom.style.cursor = 'grab'; };
+    dom.addEventListener('wheel', (e) => { e.preventDefault(); tdist = T.MathUtils.clamp(tdist * (1 + e.deltaY * 0.001), 8.5, 34); }, { passive: false });
+
+    function resize() {
+      const w = innerWidth, h = innerHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      tdist = Math.max(20.6, 16.4 / Math.max(0.65, camera.aspect));
+    }
+    addEventListener('resize', resize);
+    resize();
+    dist = tdist;
+
+    let curAnim = 'idle';
+    function wire(id, attr, cb) {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('button[' + attr + ']');
+        if (!b) return;
+        el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        cb(b.getAttribute(attr));
+      });
+    }
+
+    wire('g-ratio', 'data-ratio', (v) => {
+      chibiMale.setRatio(v);
+      chibiFem.setRatio(v);
+      document.getElementById('lbl-ratio-m').textContent = v === 'chibi43'
+        ? 'Rasio ~4,25 kepala • Tetap berisi, kaki & tangan lebih jenjang'
+        : 'Rasio ~4,0 kepala • Tetap gemoy, kaki & tangan lebih panjang';
+    });
+    wire('g-anim', 'data-anim', (v) => {
+      curAnim = v;
+      const mapBlocky = { idle: 'idle', walk: 'walk', sit: 'sit_chair', talk: 'talk_1', jump: 'joget' };
+      classicActor.setAnimation(mapBlocky[v]);
+    });
+    wire('g-shader', 'data-shader', (v) => {
+      chibiMale.setShader(v);
+      chibiFem.setShader(v);
+      classicActor.applyConfig({ ...classicActor.getConfig(), finish: v });
+    });
+
+    const start = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const t = (now - start) / 1000;
+      yaw += (tyaw - yaw) * 0.14;
+      pitch += (tpitch - pitch) * 0.14;
+      dist += (tdist - dist) * 0.14;
+
+      classicActor.setTime(t);
+      chibiMale.setPoseTime(curAnim, t);
+      chibiFem.setPoseTime(curAnim, t);
+
+      const h = dist * Math.cos(pitch);
+      camera.position.set(Math.sin(yaw) * h, 3.25 + dist * Math.sin(pitch), Math.cos(yaw) * h);
+      camera.lookAt(0, 3.25, 0);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
