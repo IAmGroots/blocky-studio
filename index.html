@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blocky Character Studio 3D — Video Generator</title>
+  <meta name="description" content="Generator karakter 3D blocky lengkap untuk video Three.js: Rig R6/R15, LOD ringan, Mix & Match wajah, Lip-Sync viseme, 15 rambut, hijab, kostum berlapis, prop 2 tangan, VFX, Toon/Clay/Voxel shader, Cast Lineup, WebM & Runtime JS.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('blocky-color-scheme');
+      document.querySelector('meta[name="color-scheme"]').content = savedScheme || 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ====================================================================
+       TOP STUDIO HEADER BAR
+       ==================================================================== -->
+  <header class="studio-header">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12"/><path d="M21 7l-9 5-9-5"/>
+        </svg>
+      </div>
+      <div class="brand-meta">
+        <span class="brand-title">Blocky Studio</span>
+        <span class="brand-badge">3D VIDEO</span>
+      </div>
+      <label class="name-field" for="char-name">
+        <span class="sr-only">Nama karakter</span>
+        <input type="text" id="char-name" maxlength="28" value="Karakter #12" placeholder="Nama karakter...">
+      </label>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btn-undo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan" aria-disabled="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-redo" title="Ulangi (Ctrl+Y)" aria-label="Ulangi" aria-disabled="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+      </button>
+
+      <span class="header-sep" aria-hidden="true"></span>
+
+      <button type="button" class="pill-btn" id="btn-lineup" aria-pressed="false" title="Mode Lineup Cast (Bandingkan banyak karakter)">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="btn-text">Lineup</span>
+      </button>
+
+      <button type="button" class="pill-btn" id="btn-random" title="Acak gaya karakter">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span class="btn-text">Acak</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-reset" title="Kembalikan ke Karakter #12 awal" aria-label="Reset karakter">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+
+      <button type="button" class="icon-btn theme-toggle" id="btn-theme" title="Ubah tema gelap/terang">
+        <span class="theme-to-light">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <span class="sr-only">Ganti ke tema terang</span>
+        </span>
+        <span class="theme-to-dark">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="sr-only">Ganti ke tema gelap</span>
+        </span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-toggle-panel" title="Tutup / buka panel kustomisasi" aria-label="Toggle panel kustomisasi" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+      </button>
+
+      <button type="button" class="primary-btn" id="btn-open-export">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Ekspor</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       MAIN STUDIO WORKSPACE
+       ==================================================================== -->
+  <main class="studio-main">
+    <!-- 3D Viewport Stage -->
+    <section class="viewport-wrap" id="viewport" aria-label="Kanvas 3D Karakter">
+      <!-- Top-left HUD: Hint + Live Poly/LOD Stats -->
+      <div class="viewport-hud-left">
+        <div class="viewport-hint" aria-hidden="true">Geser orbit • Scroll zoom • 2× klik reset</div>
+        <div class="viewport-stats" id="poly-stats" title="Statistik poligon aktif (penting untuk video multi-karakter)">
+          R15 • Medium • 0 tris
+        </div>
+      </div>
+
+      <!-- Floating Camera, Lip-Sync & Quick Capture Toolbar -->
+      <div class="floating-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Kontrol kamera dan pratinjau" aria-controls="viewport">
+        <div class="tb-group" role="group" aria-label="Sudut pandang kamera">
+          <button type="button" class="tb-btn" data-cam="hero" aria-pressed="true" title="Sudut Hero ¾">Hero</button>
+          <button type="button" class="tb-btn" data-cam="depan" aria-pressed="false" title="Tampak Depan">Depan</button>
+          <button type="button" class="tb-btn" data-cam="samping" aria-pressed="false" title="Tampak Samping">Samping</button>
+          <button type="button" class="tb-btn" data-cam="belakang" aria-pressed="false" title="Tampak Belakang">Belakang</button>
+          <button type="button" class="tb-btn" data-cam="wajah" aria-pressed="false" title="Close-up Wajah">Wajah</button>
+        </div>
+
+        <span class="tb-sep" role="separator" aria-orientation="vertical"></span>
+
+        <div class="tb-group" role="group" aria-label="Kontrol gerak, bicara dan tangkap gambar">
+          <button type="button" class="tb-btn tb-icon" id="tb-play" aria-pressed="true" aria-label="Putar / jeda animasi" title="Putar / Jeda Animasi">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button type="button" class="tb-btn tb-icon" id="tb-talk" aria-pressed="false" aria-label="Simulasi bicara lip-sync" title="Tes Bicara (Lip-Sync)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          </button>
+          <button type="button" class="tb-btn tb-icon" id="tb-autorotate" aria-pressed="false" aria-label="Putar otomatis 360 derajat" title="Putar 360° otomatis">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button type="button" class="tb-btn tb-icon" id="tb-quick-png" aria-label="Download PNG cepat" title="Download PNG Cepat">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Toast + Accessible Live Status -->
+      <div class="toast" id="toast" aria-hidden="true"></div>
+      <p role="status" class="sr-only" id="live-status"></p>
+    </section>
+
+    <!-- Right-Hand 7-Tab Inspector Sidebar -->
+    <aside class="inspector" id="inspector" aria-label="Panel Kustomisasi Karakter">
+      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Kategori kustomisasi">
+        <button type="button" role="tab" id="tab-tubuh" aria-selected="true" focusgroupstart data-panel="panel-tubuh">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M7 10h10l-1 6H8l-1-6z"/><path d="M9 16v5m6-5v5"/></svg>
+          <span>Tubuh</span>
+        </button>
+        <button type="button" role="tab" id="tab-wajah" aria-selected="false" data-panel="panel-wajah">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+          <span>Wajah</span>
+        </button>
+        <button type="button" role="tab" id="tab-rambut" aria-selected="false" data-panel="panel-rambut">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c0-5 3.5-9 8-9s8 4 8 9"/><path d="M6 12c2-3 5-3 6-1 2-2 5-1 6 1"/><path d="M4 14v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span>Rambut</span>
+        </button>
+        <button type="button" role="tab" id="tab-outfit" aria-selected="false" data-panel="panel-outfit">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <span>Outfit</span>
+        </button>
+        <button type="button" role="tab" id="tab-aksesori" aria-selected="false" data-panel="panel-aksesori">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>Aksesori</span>
+        </button>
+        <button type="button" role="tab" id="tab-aktor" aria-selected="false" data-panel="panel-aktor">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Aktor</span>
+        </button>
+        <button type="button" role="tab" id="tab-studio" aria-selected="false" data-panel="panel-studio">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Studio</span>
+        </button>
+      </div>
+
+      <div class="panels-host">
+        <!-- ===================== TAB 1: TUBUH, RIG & LOD ===================== -->
+        <div role="tabpanel" id="panel-tubuh" aria-labelledby="tab-tubuh">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Rigging & Kualitas Geometri (LOD)</h2>
+              <div class="sub-label">Sistem Sendi (Rig)</div>
+              <div class="choice-grid cols-2" data-choice="rigMode">
+                <button type="button" class="chip" data-value="r15">R15 (Siku & Lutut)</button>
+                <button type="button" class="chip" data-value="r6">R6 (Klasik Kaku)</button>
+              </div>
+              <div class="sub-label">Tingkat Detail Poligon (Video Optimasi)</div>
+              <div class="choice-grid cols-3" data-choice="lod" data-rebake="true">
+                <button type="button" class="chip" data-value="video">Video Ringan</button>
+                <button type="button" class="chip" data-value="medium">Medium</button>
+                <button type="button" class="chip" data-value="high">High Hero</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <div class="section-head-row">
+                <h2 class="section-title">Proporsi Tubuh (Body Morph)</h2>
+                <button type="button" class="link-btn" id="btn-reset-morph">Reset</button>
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-heightScale">Tinggi Badan</label><span class="slider-val" data-val-for="heightScale">1.00×</span></div>
+                <input type="range" id="r-heightScale" min="0.72" max="1.22" step="0.02" data-bind="heightScale" data-unit="×">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-widthScale">Lebar Badan / Bahu</label><span class="slider-val" data-val-for="widthScale">1.00×</span></div>
+                <input type="range" id="r-widthScale" min="0.78" max="1.28" step="0.02" data-bind="widthScale" data-unit="×">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-headScale">Ukuran Kepala (Chibi)</label><span class="slider-val" data-val-for="headScale">1.00×</span></div>
+                <input type="range" id="r-headScale" min="0.78" max="1.30" step="0.02" data-bind="headScale" data-unit="×">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-limbLength">Panjang Kaki & Lengan</label><span class="slider-val" data-val-for="limbLength">1.00×</span></div>
+                <input type="range" id="r-limbLength" min="0.80" max="1.20" step="0.02" data-bind="limbLength" data-unit="×">
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Bentuk Kepala, Telinga & Tangan</h2>
+              <div class="sub-label">Bentuk Kepala</div>
+              <div class="choice-grid cols-4" data-choice="headShape" data-rebake="true">
+                <button type="button" class="chip" data-value="blocky">Blocky</button>
+                <button type="button" class="chip" data-value="silinder">Silinder</button>
+                <button type="button" class="chip" data-value="kotak">Voxel</button>
+                <button type="button" class="chip" data-value="chibi">Chibi</button>
+              </div>
+
+              <div class="sub-label">Telinga / Antena</div>
+              <div class="choice-grid cols-3" data-choice="earStyle">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="manusia">Manusia</button>
+                <button type="button" class="chip" data-value="elf">Elf</button>
+                <button type="button" class="chip" data-value="kucing">Kucing</button>
+                <button type="button" class="chip" data-value="kelinci">Kelinci</button>
+                <button type="button" class="chip" data-value="antena">Antena</button>
+              </div>
+
+              <div class="sub-label">Bentuk Tangan</div>
+              <div class="choice-grid cols-3" data-choice="handShape">
+                <button type="button" class="chip" data-value="blocky">Blocky</button>
+                <button type="button" class="chip" data-value="cgrip">C-Grip</button>
+                <button type="button" class="chip" data-value="jari">Jari</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 2: WAJAH, MIX-MATCH & LIP-SYNC ===================== -->
+        <div role="tabpanel" id="panel-wajah" aria-labelledby="tab-wajah" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Preset Ekspresi Cepat</h2>
+              <div class="choice-grid cols-3" id="face-preset-grid">
+                <button type="button" class="chip" data-face-preset="antusias">Antusias</button>
+                <button type="button" class="chip" data-face-preset="senyum">Senyum</button>
+                <button type="button" class="chip" data-face-preset="kedip">Kedip</button>
+                <button type="button" class="chip" data-face-preset="cool">Cool</button>
+                <button type="button" class="chip" data-face-preset="ketawa">Ketawa</button>
+                <button type="button" class="chip" data-face-preset="marah">Marah</button>
+                <button type="button" class="chip" data-face-preset="bintang">Bintang</button>
+                <button type="button" class="chip" data-face-preset="melet">Melet :P</button>
+                <button type="button" class="chip" data-face-preset="kaget">Kaget</button>
+                <button type="button" class="chip" data-face-preset="sedih">Sedih</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Mix & Match (Mata, Alis, Mulut)</h2>
+              <div class="sub-label">Bentuk Mata</div>
+              <div class="choice-grid cols-4" data-choice="eyeShape">
+                <button type="button" class="chip" data-value="bulat">Bulat</button>
+                <button type="button" class="chip" data-value="anime">Anime</button>
+                <button type="button" class="chip" data-value="sipit">Sipit</button>
+                <button type="button" class="chip" data-value="titik">Titik</button>
+                <button type="button" class="chip" data-value="led">LED Bot</button>
+                <button type="button" class="chip" data-value="bintang">Bintang</button>
+                <button type="button" class="chip" data-value="ketawa">^ ^</button>
+                <button type="button" class="chip" data-value="kedip">Kedip</button>
+              </div>
+
+              <div class="sub-label">Gaya Alis</div>
+              <div class="choice-grid cols-3" data-choice="browStyle">
+                <button type="button" class="chip" data-value="normal">Normal</button>
+                <button type="button" class="chip" data-value="tebal">Tebal</button>
+                <button type="button" class="chip" data-value="tipis">Tipis</button>
+                <button type="button" class="chip" data-value="galak">Galak</button>
+                <button type="button" class="chip" data-value="sedih">Sedih</button>
+                <button type="button" class="chip" data-value="terkejut">Terkejut</button>
+              </div>
+
+              <div class="sub-label">Bentuk Mulut</div>
+              <div class="choice-grid cols-4" data-choice="mouthShape">
+                <button type="button" class="chip" data-value="antusias">Antusias</button>
+                <button type="button" class="chip" data-value="senyum">Senyum</button>
+                <button type="button" class="chip" data-value="smirk">Smirk</button>
+                <button type="button" class="chip" data-value="ketawa">Ketawa</button>
+                <button type="button" class="chip" data-value="marah">Marah</button>
+                <button type="button" class="chip" data-value="melet">Melet</button>
+                <button type="button" class="chip" data-value="kaget_o">Kaget O</button>
+                <button type="button" class="chip" data-value="sedih">Sedih</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Lip-Sync & Viseme (Voice-Over)</h2>
+              <div class="choice-grid cols-4" data-choice="viseme">
+                <button type="button" class="chip" data-value="auto">Auto</button>
+                <button type="button" class="chip" data-value="rest">Diam</button>
+                <button type="button" class="chip" data-value="A">A</button>
+                <button type="button" class="chip" data-value="I">I</button>
+                <button type="button" class="chip" data-value="U">U</button>
+                <button type="button" class="chip" data-value="E">E</button>
+                <button type="button" class="chip" data-value="O">O</button>
+                <button type="button" class="chip" data-value="MBP">M/B/P</button>
+                <button type="button" class="chip" data-value="FV">F/V</button>
+              </div>
+              <div class="action-row cols-2">
+                <button type="button" class="secondary-btn" id="btn-test-speech" aria-pressed="false">Simulasi Bicara</button>
+                <label class="secondary-btn file-btn" for="input-audio-vo">
+                  <span id="label-audio-vo">Tes Audio VO</span>
+                  <input type="file" id="input-audio-vo" accept="audio/*" class="sr-only">
+                </label>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Kulit, Mata & Heterochromia</h2>
+              <div class="color-control" data-color="skin" data-swatches="skin">
+                <div class="control-head">
+                  <label for="c-skin">Warna Kulit</label>
+                  <div class="color-input-wrap"><span class="hex-readout" data-hex-for="skin">#F4B78F</span><input type="color" id="c-skin" data-bind="skin"></div>
+                </div>
+                <div class="swatch-row"></div>
+              </div>
+              <div class="color-control" data-color="eyeColor" data-swatches="eye">
+                <div class="control-head">
+                  <label for="c-eyeColor">Warna Mata (Kiri / Utama)</label>
+                  <div class="color-input-wrap"><span class="hex-readout" data-hex-for="eyeColor">#5A2F1D</span><input type="color" id="c-eyeColor" data-bind="eyeColor"></div>
+                </div>
+                <div class="swatch-row"></div>
+              </div>
+              <label class="toggle-row" for="t-heterochromia">
+                <input type="checkbox" id="t-heterochromia" data-bind="heterochromia">
+                <span>Heterochromia (Warna Mata Kanan Berbeda)</span>
+              </label>
+              <label class="mini-color single" for="c-eyeColorR">
+                <span>Warna Mata Kanan</span>
+                <input type="color" id="c-eyeColorR" data-bind="eyeColorR">
+              </label>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Kosmetik, Janggut & Emote Komedi</h2>
+              <div class="sub-label">Bulu Mata & Kumis/Janggut</div>
+              <div class="choice-grid cols-3" data-choice="eyelashes">
+                <button type="button" class="chip" data-value="none">Tanpa Bulu</button>
+                <button type="button" class="chip" data-value="halus">Halus</button>
+                <button type="button" class="chip" data-value="tebal">Tebal</button>
+              </div>
+              <div class="choice-grid cols-4" data-choice="facialHair">
+                <button type="button" class="chip" data-value="none">Bersih</button>
+                <button type="button" class="chip" data-value="kumis">Kumis</button>
+                <button type="button" class="chip" data-value="janggut">Janggut</button>
+                <button type="button" class="chip" data-value="brewok">Brewok</button>
+              </div>
+
+              <div class="sub-label">Emote Storytelling Video</div>
+              <div class="choice-grid cols-3" data-choice="faceEmote">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="sweat">Keringat 💧</button>
+                <button type="button" class="chip" data-value="vein">Marah 💢</button>
+                <button type="button" class="chip" data-value="tears">Air Mata</button>
+                <button type="button" class="chip" data-value="pout">Cemberut</button>
+                <button type="button" class="chip" data-value="shine">Kilau Anime</button>
+              </div>
+
+              <div class="slider-control">
+                <div class="control-head"><label for="r-blushIntensity">Rona Pipi (Blush)</label><span class="slider-val" data-val-for="blushIntensity">35%</span></div>
+                <div class="slider-inline">
+                  <input type="range" id="r-blushIntensity" min="0" max="100" step="1" data-bind="blushIntensity" data-unit="%">
+                  <input type="color" id="c-blushColor" data-bind="blushColor" aria-label="Warna blush pipi">
+                </div>
+              </div>
+
+              <div class="toggle-grid">
+                <label class="toggle-row" for="t-freckles"><input type="checkbox" id="t-freckles" data-bind="freckles"><span>Freckles</span></label>
+                <label class="toggle-row" for="t-eyeBags"><input type="checkbox" id="t-eyeBags" data-bind="eyeBags"><span>Kantung Mata</span></label>
+                <label class="toggle-row" for="t-mole"><input type="checkbox" id="t-mole" data-bind="mole"><span>Tahi Lalat</span></label>
+                <label class="toggle-row" for="t-scar"><input type="checkbox" id="t-scar" data-bind="scar"><span>Bekas Luka</span></label>
+              </div>
+
+              <div class="sub-label">Plester & Cat Wajah</div>
+              <div class="choice-grid cols-3" data-choice="bandaid">
+                <button type="button" class="chip" data-value="none">Tanpa Plester</button>
+                <button type="button" class="chip" data-value="pipi">Pipi</button>
+                <button type="button" class="chip" data-value="hidung">Hidung</button>
+              </div>
+              <div class="choice-grid cols-3" data-choice="facePaint">
+                <button type="button" class="chip" data-value="none">Tanpa Cat</button>
+                <button type="button" class="chip" data-value="sport">Sport</button>
+                <button type="button" class="chip" data-value="tribal">Tribal</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 3: RAMBUT, HIJAB & HEADWEAR ===================== -->
+        <div role="tabpanel" id="panel-rambut" aria-labelledby="tab-rambut" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">15 Gaya Rambut</h2>
+              <div class="choice-grid cols-3" data-choice="hairStyle" data-rebake="true">
+                <button type="button" class="chip" data-value="poni">Poni Acak</button>
+                <button type="button" class="chip" data-value="pendek">Pendek</button>
+                <button type="button" class="chip" data-value="spiky">Spiky</button>
+                <button type="button" class="chip" data-value="belah_tengah">Belah Tengah</button>
+                <button type="button" class="chip" data-value="bob">Bob</button>
+                <button type="button" class="chip" data-value="ponytail">Kuncir Kuda</button>
+                <button type="button" class="chip" data-value="twintails">Twin-tails</button>
+                <button type="button" class="chip" data-value="afro">Afro</button>
+                <button type="button" class="chip" data-value="cepol">Cepol</button>
+                <button type="button" class="chip" data-value="double_buns">2 Cepol</button>
+                <button type="button" class="chip" data-value="kepang">Kepang</button>
+                <button type="button" class="chip" data-value="undercut">Undercut</button>
+                <button type="button" class="chip" data-value="gondrong">Gondrong</button>
+                <button type="button" class="chip" data-value="belah_samping">Formal</button>
+                <button type="button" class="chip" data-value="botak">Plontos</button>
+              </div>
+
+              <div class="color-control" data-color="hair" data-swatches="hair">
+                <div class="control-head">
+                  <label for="c-hair">Warna Rambut</label>
+                  <div class="color-input-wrap"><span class="hex-readout" data-hex-for="hair">#1B1820</span><input type="color" id="c-hair" data-bind="hair"></div>
+                </div>
+                <div class="swatch-row"></div>
+              </div>
+              <label class="toggle-row" for="t-hairTwoTone">
+                <input type="checkbox" id="t-hairTwoTone" data-bind="hairTwoTone">
+                <span>Highlight 2-Tone</span>
+              </label>
+              <label class="mini-color single" for="c-hairHighlight">
+                <span>Warna Highlight</span>
+                <input type="color" id="c-hairHighlight" data-bind="hairHighlight">
+              </label>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Hijab / Kerudung 3D</h2>
+              <div class="choice-grid cols-4" data-choice="hijab" data-rebake="true">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="bergo">Bergo</button>
+                <button type="button" class="chip" data-value="pashmina">Pashmina</button>
+                <button type="button" class="chip" data-value="syari">Syar'i</button>
+              </div>
+              <label class="mini-color single" for="c-hijabColor">
+                <span>Warna Hijab</span>
+                <input type="color" id="c-hijabColor" data-bind="hijabColor">
+              </label>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Topi, Helm & Penutup Kepala</h2>
+              <div class="choice-grid cols-3" data-choice="hat" data-rebake="true">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="cap_depan">Cap Depan</button>
+                <button type="button" class="chip" data-value="cap_balik">Cap Balik</button>
+                <button type="button" class="chip" data-value="beanie">Beanie</button>
+                <button type="button" class="chip" data-value="mahkota">Mahkota</button>
+                <button type="button" class="chip" data-value="hood_up">Hood Up</button>
+                <button type="button" class="chip" data-value="helm_proyek">Helm Proyek</button>
+                <button type="button" class="chip" data-value="helm_motor">Helm Motor</button>
+                <button type="button" class="chip" data-value="peci">Peci</button>
+                <button type="button" class="chip" data-value="wisuda">Wisuda</button>
+                <button type="button" class="chip" data-value="koki">Topi Koki</button>
+                <button type="button" class="chip" data-value="polisi">Polisi/Pilot</button>
+                <button type="button" class="chip" data-value="jerami">Jerami</button>
+                <button type="button" class="chip" data-value="astronot">Astronot</button>
+              </div>
+              <div class="color-pair">
+                <label class="mini-color" for="c-hatColor"><span>Warna Topi</span><input type="color" id="c-hatColor" data-bind="hatColor"></label>
+                <label class="mini-color" for="c-hatAccent"><span>Aksen Topi</span><input type="color" id="c-hatAccent" data-bind="hatAccent"></label>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 4: OUTFIT, LAYER, LOGO & SEPATU ===================== -->
+        <div role="tabpanel" id="panel-outfit" aria-labelledby="tab-outfit" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Atasan & Pakaian Berlapis</h2>
+              <div class="sub-label">Dalaman (Base Top)</div>
+              <div class="choice-grid cols-2" data-choice="topStyle" data-rebake="true">
+                <button type="button" class="chip" data-value="kaos">Kaos Oversized</button>
+                <button type="button" class="chip" data-value="hoodie">Hoodie</button>
+                <button type="button" class="chip" data-value="varsity">Jaket Varsity</button>
+                <button type="button" class="chip" data-value="lengan_panjang">Lengan Panjang</button>
+              </div>
+
+              <div class="sub-label">Luaran (Outer Layer)</div>
+              <div class="choice-grid cols-4" data-choice="outerLayer" data-rebake="true">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="blazer">Blazer</button>
+                <button type="button" class="chip" data-value="jas_lab">Jas Lab</button>
+                <button type="button" class="chip" data-value="flanel">Flanel</button>
+                <button type="button" class="chip" data-value="rompi">Rompi</button>
+                <button type="button" class="chip" data-value="jaket_kulit">Kulit</button>
+                <button type="button" class="chip" data-value="kardigan">Kardigan</button>
+                <button type="button" class="chip" data-value="apron">Apron</button>
+              </div>
+
+              <div class="sub-label">Kostum Profesi & Seragam</div>
+              <div class="choice-grid cols-4" data-choice="costume">
+                <button type="button" class="chip" data-value="none">Normal</button>
+                <button type="button" class="chip" data-value="seragam_sd">SD</button>
+                <button type="button" class="chip" data-value="seragam_smp">SMP</button>
+                <button type="button" class="chip" data-value="seragam_sma">SMA</button>
+                <button type="button" class="chip" data-value="batik">Batik</button>
+                <button type="button" class="chip" data-value="koko">Baju Koko</button>
+                <button type="button" class="chip" data-value="astronot">Astronot</button>
+                <button type="button" class="chip" data-value="armor">Armor</button>
+              </div>
+
+              <div class="color-control" data-color="shirt" data-swatches="vibrant">
+                <div class="control-head">
+                  <label for="c-shirt">Warna Baju Utama</label>
+                  <div class="color-input-wrap"><span class="hex-readout" data-hex-for="shirt">#14B8B2</span><input type="color" id="c-shirt" data-bind="shirt"></div>
+                </div>
+                <div class="swatch-row"></div>
+              </div>
+
+              <div class="color-pair">
+                <label class="mini-color" for="c-outerColor"><span>Warna Luaran</span><input type="color" id="c-outerColor" data-bind="outerColor"></label>
+                <label class="mini-color" for="c-patternColor"><span>Warna Motif</span><input type="color" id="c-patternColor" data-bind="patternColor"></label>
+              </div>
+
+              <div class="sub-label">Pola Kain</div>
+              <div class="choice-grid cols-3" data-choice="pattern">
+                <button type="button" class="chip" data-value="polos">Polos</button>
+                <button type="button" class="chip" data-value="garis_h">Garis H</button>
+                <button type="button" class="chip" data-value="garis_v">Garis V</button>
+                <button type="button" class="chip" data-value="colorblock">Color Block</button>
+                <button type="button" class="chip" data-value="checker">Checker</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Nomor, Ikon & Logo Custom</h2>
+              <div class="text-pair">
+                <label class="field-box" for="i-num"><span>Nomor / Kode</span><input type="text" id="i-num" data-bind="num" maxlength="4" placeholder="12"></label>
+                <label class="field-box" for="i-backText"><span>Nama Punggung</span><input type="text" id="i-backText" data-bind="backText" maxlength="10" placeholder="BLOCKY"></label>
+              </div>
+
+              <label class="toggle-row" for="t-showBackPrint">
+                <input type="checkbox" id="t-showBackPrint" data-bind="showBackPrint">
+                <span>Tampilkan Cetak Punggung</span>
+              </label>
+
+              <div class="choice-grid cols-3" data-choice="chestIcon">
+                <button type="button" class="chip" data-value="none">Tanpa Ikon</button>
+                <button type="button" class="chip" data-value="bintang">Bintang</button>
+                <button type="button" class="chip" data-value="petir">Petir</button>
+                <button type="button" class="chip" data-value="hati">Hati</button>
+                <button type="button" class="chip" data-value="mahkota">Mahkota</button>
+              </div>
+
+              <div class="color-pair">
+                <label class="mini-color" for="c-numColor"><span>Warna Teks</span><input type="color" id="c-numColor" data-bind="numColor"></label>
+                <label class="mini-color" for="c-numOutline"><span>Outline Teks</span><input type="color" id="c-numOutline" data-bind="numOutline"></label>
+              </div>
+
+              <div class="sub-label">Upload Logo / Stiker Custom (.PNG / .SVG)</div>
+              <div class="action-row cols-2">
+                <label class="secondary-btn file-btn" for="input-custom-logo">
+                  <span>Pilih Gambar Logo</span>
+                  <input type="file" id="input-custom-logo" accept="image/png,image/svg+xml,image/webp,image/jpeg" class="sr-only">
+                </label>
+                <button type="button" class="secondary-btn" id="btn-clear-logo">Hapus Logo</button>
+              </div>
+              <div class="choice-grid cols-3" data-choice="logoTarget">
+                <button type="button" class="chip" data-value="dada">Di Dada</button>
+                <button type="button" class="chip" data-value="punggung">Di Punggung</button>
+                <button type="button" class="chip" data-value="keduanya">Keduanya</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Bawahan & Alas Kaki</h2>
+              <div class="choice-grid cols-3" data-choice="bottomStyle" data-rebake="true">
+                <button type="button" class="chip" data-value="panjang">Panjang</button>
+                <button type="button" class="chip" data-value="pendek">Pendek</button>
+                <button type="button" class="chip" data-value="cargo">Cargo</button>
+                <button type="button" class="chip" data-value="rok">Rok Lipit</button>
+                <button type="button" class="chip" data-value="training">Training</button>
+                <button type="button" class="chip" data-value="overall">Overall</button>
+                <button type="button" class="chip" data-value="sarung">Sarung</button>
+              </div>
+
+              <div class="sub-label">Model Sepatu / Alas Kaki</div>
+              <div class="choice-grid cols-3" data-choice="shoeStyle" data-rebake="true">
+                <button type="button" class="chip" data-value="sneakers">Sneakers</button>
+                <button type="button" class="chip" data-value="boots">Boots</button>
+                <button type="button" class="chip" data-value="pantofel">Pantofel</button>
+                <button type="button" class="chip" data-value="sandal">Sandal</button>
+                <button type="button" class="chip" data-value="rollerblades">Sepatu Roda</button>
+                <button type="button" class="chip" data-value="telanjang">Telanjang</button>
+              </div>
+
+              <div class="color-pair">
+                <label class="mini-color" for="c-pants"><span>Celana / Rok</span><input type="color" id="c-pants" data-bind="pants"></label>
+                <label class="mini-color" for="c-socksColor"><span>Kaos Kaki</span><input type="color" id="c-socksColor" data-bind="socksColor"></label>
+                <label class="mini-color" for="c-shoe"><span>Sepatu</span><input type="color" id="c-shoe" data-bind="shoe"></label>
+                <label class="mini-color" for="c-sole"><span>Sol</span><input type="color" id="c-sole" data-bind="sole"></label>
+                <label class="mini-color" for="c-laces"><span>Tali</span><input type="color" id="c-laces" data-bind="laces"></label>
+                <label class="mini-color" for="c-shoeStripe"><span>Strip / Roda</span><input type="color" id="c-shoeStripe" data-bind="shoeStripe"></label>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 5: AKSESORIS, PROP 2 TANGAN & VFX ===================== -->
+        <div role="tabpanel" id="panel-aksesori" aria-labelledby="tab-aksesori" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Headphone, Kacamata & Masker</h2>
+              <div class="choice-grid cols-3" data-choice="hpStyle" data-rebake="true">
+                <button type="button" class="chip" data-value="none">Tanpa HP</button>
+                <button type="button" class="chip" data-value="klasik">Klasik</button>
+                <button type="button" class="chip" data-value="cat_ear">Cat-Ear</button>
+              </div>
+              <div class="color-pair">
+                <label class="mini-color" for="c-hpBody"><span>Bodi HP</span><input type="color" id="c-hpBody" data-bind="hpBody"></label>
+                <label class="mini-color" for="c-hpAccent"><span>Aksen HP</span><input type="color" id="c-hpAccent" data-bind="hpAccent"></label>
+              </div>
+
+              <div class="sub-label">Kacamata</div>
+              <div class="choice-grid cols-3" data-choice="glasses">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="bulat">Bulat</button>
+                <button type="button" class="chip" data-value="kotak">Kotak</button>
+                <button type="button" class="chip" data-value="hitam">Hitam</button>
+                <button type="button" class="chip" data-value="visor">Cyber Visor</button>
+                <button type="button" class="chip" data-value="monocle">Monocle</button>
+              </div>
+              <div class="color-pair">
+                <label class="mini-color" for="c-glassesColor"><span>Bingkai</span><input type="color" id="c-glassesColor" data-bind="glassesColor"></label>
+                <label class="mini-color" for="c-maskColor"><span>Masker</span><input type="color" id="c-maskColor" data-bind="maskColor"></label>
+              </div>
+              <label class="toggle-row" for="t-mask"><input type="checkbox" id="t-mask" data-bind="mask"><span>Pasang Masker Wajah</span></label>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Leher, Tangan & Sabuk</h2>
+              <div class="choice-grid cols-3" data-choice="neckAcc">
+                <button type="button" class="chip" data-value="none">Tanpa Leher</button>
+                <button type="button" class="chip" data-value="dasi">Dasi</button>
+                <button type="button" class="chip" data-value="dasi_kupu">Dasi Kupu</button>
+                <button type="button" class="chip" data-value="syal">Syal</button>
+                <button type="button" class="chip" data-value="kalung">Kalung</button>
+                <button type="button" class="chip" data-value="lanyard">Lanyard ID</button>
+                <button type="button" class="chip" data-value="stetoskop">Stetoskop</button>
+              </div>
+              <div class="sub-label">Pergelangan & Sarung Tangan</div>
+              <div class="choice-grid cols-3" data-choice="wristAcc">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="jam">Jam Pintar</button>
+                <button type="button" class="chip" data-value="gelang">Gelang</button>
+                <button type="button" class="chip" data-value="sarung_tangan">Gloves</button>
+                <button type="button" class="chip" data-value="fingerless">Fingerless</button>
+                <button type="button" class="chip" data-value="perban">Perban</button>
+              </div>
+              <div class="color-pair">
+                <label class="mini-color" for="c-neckColor"><span>Warna Leher</span><input type="color" id="c-neckColor" data-bind="neckColor"></label>
+                <label class="mini-color" for="c-wristColor"><span>Warna Tangan</span><input type="color" id="c-wristColor" data-bind="wristColor"></label>
+              </div>
+              <label class="toggle-row" for="t-belt"><input type="checkbox" id="t-belt" data-bind="belt"><span>Pasang Sabuk Pinggang</span></label>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Punggung & Ekor</h2>
+              <div class="choice-grid cols-3" data-choice="backAcc" data-rebake="true">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="ransel">Ransel</button>
+                <button type="button" class="chip" data-value="jubah">Jubah</button>
+                <button type="button" class="chip" data-value="sayap">Sayap Mini</button>
+                <button type="button" class="chip" data-value="skateboard">Skateboard</button>
+                <button type="button" class="chip" data-value="gitar">Gitar</button>
+                <button type="button" class="chip" data-value="jetpack">Jetpack</button>
+                <button type="button" class="chip" data-value="quiver">Panah</button>
+                <button type="button" class="chip" data-value="ekor_kucing">Ekor Kucing</button>
+                <button type="button" class="chip" data-value="ekor_naga">Ekor Naga</button>
+              </div>
+              <div class="color-pair">
+                <label class="mini-color" for="c-backColor"><span>Utama</span><input type="color" id="c-backColor" data-bind="backColor"></label>
+                <label class="mini-color" for="c-backAccent"><span>Aksen</span><input type="color" id="c-backAccent" data-bind="backAccent"></label>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Prop Tangan Kanan & Kiri (Adegan Video)</h2>
+              <div class="sub-label">Tangan Kanan</div>
+              <div class="choice-grid cols-3" data-choice="rightProp">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="mikrofon">Mikrofon</button>
+                <button type="button" class="chip" data-value="gamepad">Gamepad</button>
+                <button type="button" class="chip" data-value="pedang">Pedang</button>
+                <button type="button" class="chip" data-value="boba">Boba</button>
+                <button type="button" class="chip" data-value="hp">Smartphone</button>
+                <button type="button" class="chip" data-value="laptop">Laptop</button>
+                <button type="button" class="chip" data-value="buku">Buku</button>
+                <button type="button" class="chip" data-value="pointer">Pointer</button>
+                <button type="button" class="chip" data-value="kamera">Kamera Vlog</button>
+                <button type="button" class="chip" data-value="kopi">Kopi</button>
+                <button type="button" class="chip" data-value="koper">Koper</button>
+                <button type="button" class="chip" data-value="senter">Senter 💡</button>
+                <button type="button" class="chip" data-value="palu">Palu</button>
+                <button type="button" class="chip" data-value="signboard">Papan Teks</button>
+              </div>
+
+              <div class="sub-label">Tangan Kiri</div>
+              <div class="choice-grid cols-3" data-choice="leftProp">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="hp">Smartphone</button>
+                <button type="button" class="chip" data-value="buku">Buku</button>
+                <button type="button" class="chip" data-value="kopi">Kopi</button>
+                <button type="button" class="chip" data-value="boba">Boba</button>
+                <button type="button" class="chip" data-value="koper">Koper</button>
+                <button type="button" class="chip" data-value="signboard">Papan Teks</button>
+                <button type="button" class="chip" data-value="pedang">Pedang</button>
+                <button type="button" class="chip" data-value="mikrofon">Mikrofon</button>
+              </div>
+
+              <div class="text-pair">
+                <label class="mini-color" for="c-propColor"><span>Aksen Prop</span><input type="color" id="c-propColor" data-bind="propColor"></label>
+                <label class="field-box" for="i-signText"><span>Teks Papan</span><input type="text" id="i-signText" data-bind="signText" maxlength="18" placeholder="SUBSCRIBE!"></label>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Efek VFX di Atas Kepala</h2>
+              <div class="choice-grid cols-4" data-choice="vfx">
+                <button type="button" class="chip" data-value="none">Tanpa</button>
+                <button type="button" class="chip" data-value="idea">Ide 💡</button>
+                <button type="button" class="chip" data-value="question">Tanya ?</button>
+                <button type="button" class="chip" data-value="exclaim">Seru !</button>
+                <button type="button" class="chip" data-value="loading">Loading</button>
+                <button type="button" class="chip" data-value="stars">Bintang ★</button>
+                <button type="button" class="chip" data-value="fire">Api 🔥</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 6: AKTOR, ANIMASI VIDEO & TIMELINE ===================== -->
+        <div role="tabpanel" id="panel-aktor" aria-labelledby="tab-aktor" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Timeline Deterministik (Video Preview)</h2>
+              <div class="slider-control">
+                <div class="control-head">
+                  <label for="r-timeline">Waktu `actor.setTime(t)`</label>
+                  <span class="slider-val" id="timeline-readout">0.00 s</span>
+                </div>
+                <div class="slider-inline">
+                  <button type="button" class="small-primary-btn" id="btn-timeline-play">Jeda</button>
+                  <input type="range" id="r-timeline" min="0" max="6" step="0.02" value="0" aria-label="Scrub waktu animasi">
+                </div>
+              </div>
+              <div class="sub-label">Arah Tatapan Mata & Kepala (`lookAt`)</div>
+              <div class="choice-grid cols-3" data-choice="lookMode">
+                <button type="button" class="chip" data-value="free">Bebas</button>
+                <button type="button" class="chip" data-value="camera">Tatap Kamera</button>
+                <button type="button" class="chip" data-value="cursor">Ikuti Kursor</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">19 Animasi Aktor Video</h2>
+              <div class="choice-grid cols-3" data-choice="anim">
+                <button type="button" class="chip" data-value="diam">Diam</button>
+                <button type="button" class="chip" data-value="idle">Idle Napas</button>
+                <button type="button" class="chip" data-value="walk">Jalan Santai</button>
+                <button type="button" class="chip" data-value="walk_fast">Jalan Cepat</button>
+                <button type="button" class="chip" data-value="run">Lari</button>
+                <button type="button" class="chip" data-value="sit_chair">Duduk Kursi</button>
+                <button type="button" class="chip" data-value="sit_type">Mengetik</button>
+                <button type="button" class="chip" data-value="talk_1">Bicara 1</button>
+                <button type="button" class="chip" data-value="talk_2">Bicara 2</button>
+                <button type="button" class="chip" data-value="talk_3">Berpikir</button>
+                <button type="button" class="chip" data-value="point">Menunjuk</button>
+                <button type="button" class="chip" data-value="nod">Mengangguk</button>
+                <button type="button" class="chip" data-value="shake_head">Menggeleng</button>
+                <button type="button" class="chip" data-value="shock">Kaget!</button>
+                <button type="button" class="chip" data-value="sad">Sedih</button>
+                <button type="button" class="chip" data-value="laugh">Tertawa</button>
+                <button type="button" class="chip" data-value="scroll_phone">Main HP</button>
+                <button type="button" class="chip" data-value="melambai">Melambai</button>
+                <button type="button" class="chip" data-value="joget">Joget</button>
+              </div>
+              <div class="toggle-grid">
+                <label class="toggle-row" for="t-autoBlink"><input type="checkbox" id="t-autoBlink" data-bind="autoBlink"><span>Kedip Otomatis</span></label>
+                <label class="toggle-row" for="t-autoRotate"><input type="checkbox" id="t-autoRotate" data-bind="autoRotate"><span>Putar 360°</span></label>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">Pose Dasar & Sudut Manual</h2>
+              <div class="choice-grid cols-4" data-choice="pose">
+                <button type="button" class="chip" data-value="dinamis">Dinamis</button>
+                <button type="button" class="chip" data-value="santai">Santai</button>
+                <button type="button" class="chip" data-value="hore">Hore</button>
+                <button type="button" class="chip" data-value="lompat">Lompat</button>
+                <button type="button" class="chip" data-value="lari">Lari</button>
+                <button type="button" class="chip" data-value="duduk">Duduk</button>
+                <button type="button" class="chip" data-value="peace">Peace</button>
+              </div>
+
+              <div class="section-head-row">
+                <span class="sub-label">Fine-Tune Sudut</span>
+                <button type="button" class="link-btn" id="btn-reset-sliders">Reset Sudut</button>
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-headYaw">Kepala Kiri/Kanan</label><span class="slider-val" data-val-for="headYaw">0°</span></div>
+                <input type="range" id="r-headYaw" min="-45" max="45" step="1" data-bind="headYaw" data-unit="°">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-headPitch">Kepala Angguk</label><span class="slider-val" data-val-for="headPitch">0°</span></div>
+                <input type="range" id="r-headPitch" min="-30" max="30" step="1" data-bind="headPitch" data-unit="°">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-headTilt">Kepala Miring</label><span class="slider-val" data-val-for="headTilt">0°</span></div>
+                <input type="range" id="r-headTilt" min="-25" max="25" step="1" data-bind="headTilt" data-unit="°">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-leftArmOffset">Lengan Kiri</label><span class="slider-val" data-val-for="leftArmOffset">0°</span></div>
+                <input type="range" id="r-leftArmOffset" min="-90" max="90" step="1" data-bind="leftArmOffset" data-unit="°">
+              </div>
+              <div class="slider-control">
+                <div class="control-head"><label for="r-rightArmOffset">Lengan Kanan</label><span class="slider-val" data-val-for="rightArmOffset">0°</span></div>
+                <input type="range" id="r-rightArmOffset" min="-90" max="90" step="1" data-bind="rightArmOffset" data-unit="°">
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 7: STUDIO, SHADER, PRESET & CAST ===================== -->
+        <div role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" hidden="until-found">
+          <div class="panel-scroll">
+            <section class="section-card">
+              <h2 class="section-title">Shader, Pencahayaan & Panggung</h2>
+              <div class="sub-label">Gaya Render / Shader</div>
+              <div class="choice-grid cols-3" data-choice="finish">
+                <button type="button" class="chip" data-value="matte">Matte Kain</button>
+                <button type="button" class="chip" data-value="vinyl">Vinyl Toy</button>
+                <button type="button" class="chip" data-value="neon">Neon Glow</button>
+                <button type="button" class="chip" data-value="toon">Toon Outline</button>
+                <button type="button" class="chip" data-value="clay">Clay Motion</button>
+                <button type="button" class="chip" data-value="voxel">Voxel Pixel</button>
+              </div>
+              <div class="slider-control" id="outline-slider-wrap">
+                <div class="control-head"><label for="r-outlineWidth">Ketebalan Outline Toon</label><span class="slider-val" data-val-for="outlineWidth">0.035</span></div>
+                <input type="range" id="r-outlineWidth" min="0.01" max="0.08" step="0.005" data-bind="outlineWidth" data-unit="">
+              </div>
+
+              <div class="sub-label">Preset Lighting</div>
+              <div class="choice-grid cols-2" data-choice="lighting">
+                <button type="button" class="chip" data-value="studio">Studio Siang</button>
+                <button type="button" class="chip" data-value="cyberpunk">Cyberpunk Neon</button>
+                <button type="button" class="chip" data-value="senja">Senja / Golden</button>
+                <button type="button" class="chip" data-value="dramatis">Dramatis</button>
+              </div>
+
+              <div class="sub-label">Latar & Panggung</div>
+              <div class="choice-grid cols-3" data-choice="stage">
+                <button type="button" class="chip" data-value="studio">Studio</button>
+                <button type="button" class="chip" data-value="dark">Gelap</button>
+                <button type="button" class="chip" data-value="light">Terang</button>
+                <button type="button" class="chip" data-value="podium">Podium</button>
+                <button type="button" class="chip" data-value="greenscreen">Green Screen</button>
+                <button type="button" class="chip" data-value="transparan">Transparan</button>
+              </div>
+
+              <div class="sub-label">Mode Putar Mouse & Tema UI</div>
+              <div class="choice-grid cols-2" data-choice="orbitMode">
+                <button type="button" class="chip" data-value="camera">Orbit Kamera</button>
+                <button type="button" class="chip" data-value="turntable">Putar Karakter</button>
+              </div>
+              <div class="choice-grid cols-3" id="scheme-choice">
+                <button type="button" class="chip" data-scheme="dark">Gelap</button>
+                <button type="button" class="chip" data-scheme="light">Terang</button>
+                <button type="button" class="chip" data-scheme="system">Sistem</button>
+              </div>
+            </section>
+
+            <section class="section-card">
+              <h2 class="section-title">8 Preset Siap Pakai</h2>
+              <div class="preset-grid" id="preset-grid"></div>
+            </section>
+
+            <section class="section-card">
+              <div class="section-head-row">
+                <h2 class="section-title">Cast & Slot Tersimpan</h2>
+                <button type="button" class="small-primary-btn" id="btn-save-slot">+ Simpan Cast</button>
+              </div>
+              <div class="slot-grid" id="slot-grid"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ====================================================================
+       NATIVE EXPORT, VIDEO RECORDER & THREE.JS PIPELINE DIALOG
+       ==================================================================== -->
+  <dialog id="export-dialog" closedby="any" aria-labelledby="export-title">
+    <div class="dialog-head">
+      <h1 id="export-title">Ekspor & Pipeline Video Three.js</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Tutup dialog" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <!-- 1. Three.js Video Production Pipeline -->
+      <section class="export-block featured">
+        <h2>Pipeline Video Three.js (Direkomendasikan)</h2>
+        <p class="export-desc">Ekspor runtime JS mandiri + file <code>episode-cast.json</code> (~2 KB/karakter). Ekspresi wajah, kedip, <code>lookAt()</code>, dan lip-sync tetap hidup real-time via <code>actor.setTime(t)</code>!</p>
+        <div class="action-row cols-2">
+          <button type="button" class="primary-btn" id="btn-export-bundle">Unduh BlockyActor.bundle.js</button>
+          <button type="button" class="secondary-btn" id="btn-export-cast">Unduh episode-cast.json</button>
+        </div>
+        <button type="button" class="secondary-btn full" id="btn-copy-snippet">Salin Cuplikan Kode Three.js</button>
+      </section>
+
+      <!-- 2. WebM Video Clip Recorder -->
+      <section class="export-block">
+        <h2>Rekam Klip Video WebM (60 FPS)</h2>
+        <p class="export-desc">Rekam animasi aktif sebagai video WebM (Transparan Alpha / Green Screen / Latar) langsung di browser.</p>
+        <div class="choice-grid cols-3" id="rec-bg-group">
+          <button type="button" class="chip" data-rec-bg="greenscreen" aria-pressed="true">Green Screen</button>
+          <button type="button" class="chip" data-rec-bg="transparent" aria-pressed="false">Transparan</button>
+          <button type="button" class="chip" data-rec-bg="stage" aria-pressed="false">Latar Studio</button>
+        </div>
+        <div class="choice-grid cols-3" id="rec-dur-group">
+          <button type="button" class="chip" data-rec-dur="3" aria-pressed="false">3 Detik</button>
+          <button type="button" class="chip" data-rec-dur="5" aria-pressed="true">5 Detik</button>
+          <button type="button" class="chip" data-rec-dur="10" aria-pressed="false">10 Detik</button>
+        </div>
+        <button type="button" class="secondary-btn full" id="btn-record-webm">Mulai Rekam Video (.WebM)</button>
+      </section>
+
+      <!-- 3. PNG Image Export -->
+      <section class="export-block">
+        <h2>Gambar PNG (Avatar / Stiker)</h2>
+        <div class="choice-grid cols-3" id="png-bg-group">
+          <button type="button" class="chip" data-png-bg="transparent" aria-pressed="true">Transparan</button>
+          <button type="button" class="chip" data-png-bg="stage" aria-pressed="false">Latar Studio</button>
+          <button type="button" class="chip" data-png-bg="greenscreen" aria-pressed="false">Green Screen</button>
+        </div>
+        <div class="choice-grid cols-2" id="exp-scale-group">
+          <button type="button" class="chip" data-scale="1" aria-pressed="false">1× HD</button>
+          <button type="button" class="chip" data-scale="2" aria-pressed="true">2× Ultra HD</button>
+        </div>
+        <button type="button" class="secondary-btn full" id="btn-do-png">Download PNG</button>
+      </section>
+
+      <!-- 4. 3D GLB & Config JSON -->
+      <section class="export-block">
+        <h2>Model 3D (.GLB) & Data Konfigurasi</h2>
+        <button type="button" class="secondary-btn full" id="btn-do-glb">Export Model 3D (.GLB Optimal)</button>
+        <div class="action-row">
+          <button type="button" class="secondary-btn" id="btn-copy-link">Salin Link</button>
+          <button type="button" class="secondary-btn" id="btn-export-json">Unduh JSON</button>
+          <label class="secondary-btn file-btn" for="input-import-json">
+            <span>Impor JSON</span>
+            <input type="file" id="input-import-json" accept="application/json,.json" class="sr-only">
+          </label>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Three.js r147 + Classic GLTFExporter + Modular Studio Runtime -->
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/geometry.js"></script>
+  <script defer src="js/face.js"></script>
+  <script defer src="js/animations.js"></script>
+  <script defer src="js/BlockyActor.js"></script>
+  <script defer src="js/studio.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
