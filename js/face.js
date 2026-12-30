@@ -71,6 +71,17 @@
       g.closePath();
       g.stroke();
       g.fill();
+    } else if (icon === 'api') {
+      const s = size * 0.95;
+      g.beginPath();
+      g.moveTo(cx, cy - s);
+      g.bezierCurveTo(cx + s * 0.65, cy - s * 0.35, cx + s * 0.85, cy + s * 0.25, cx + s * 0.42, cy + s * 0.82);
+      g.quadraticCurveTo(cx, cy + s * 1.02, cx - s * 0.42, cy + s * 0.82);
+      g.bezierCurveTo(cx - s * 0.88, cy + s * 0.22, cx - s * 0.55, cy - s * 0.35, cx - s * 0.22, cy - s * 0.52);
+      g.quadraticCurveTo(cx - s * 0.16, cy - s * 0.15, cx, cy - s);
+      g.closePath();
+      g.stroke();
+      g.fill();
     }
     g.restore();
   }
@@ -407,6 +418,39 @@
       g.stroke(new Path2D(m));
       return;
     }
+    if (viseme === 'SZ') {
+      const m = 'M394 788 Q512 778 630 788 Q626 846 512 848 Q398 846 394 788Z';
+      path(m, '#ffffff');
+      g.strokeStyle = '#2a0d14';
+      g.lineWidth = 16;
+      g.stroke(new Path2D(m));
+      g.lineWidth = 9;
+      g.stroke(new Path2D('M412 818 L612 818'));
+      return;
+    }
+    if (viseme === 'L') {
+      const m = 'M402 770 Q512 752 622 770 Q616 882 512 888 Q408 882 402 770Z';
+      path(m, '#4a1220');
+      g.save();
+      g.clip(new Path2D(m));
+      g.fillStyle = '#ffffff';
+      g.fillRect(400, 750, 224, 34);
+      el(512, 818, 68, 42, '#ef6a78');
+      g.restore();
+      g.strokeStyle = '#2a0d14';
+      g.lineWidth = 14;
+      g.stroke(new Path2D(m));
+      return;
+    }
+    if (viseme === 'WQ') {
+      el(512, 828, 36, 42, '#4a1220');
+      g.strokeStyle = '#2a0d14';
+      g.lineWidth = 16;
+      g.beginPath();
+      g.ellipse(512, 828, 36, 42, 0, 0, Math.PI * 2);
+      g.stroke();
+      return;
+    }
     if (viseme === 'O' || viseme === 'U') {
       const rx = viseme === 'U' ? 54 : 84;
       const ry = viseme === 'U' ? 66 : 98;
@@ -526,19 +570,20 @@
     g.fillRect(0, 0, W, H);
 
     if (costume === 'seragam_sd' || costume === 'seragam_smp' || costume === 'seragam_sma') {
-      g.fillStyle = '#f8fafc';
+      const baseCol = cfg.shirt || '#f8fafc';
+      g.fillStyle = baseCol;
       g.fillRect(0, 0, W, H);
       // Button placket + chest pocket with Indonesian school badge
-      g.fillStyle = '#e2e8f0';
+      g.fillStyle = adjustHex(T, baseCol, 0.88);
       g.fillRect(W * 0.47, 0, W * 0.06, H);
-      g.fillStyle = '#94a3b8';
+      g.fillStyle = adjustHex(T, baseCol, 0.62);
       for (let y = 70; y < H - 40; y += 84) {
         g.beginPath();
         g.arc(W * 0.5, y, 8, 0, Math.PI * 2);
         g.fill();
       }
       // Left chest pocket
-      g.strokeStyle = '#cbd5e1';
+      g.strokeStyle = adjustHex(T, baseCol, 0.78);
       g.lineWidth = 6;
       g.strokeRect(W * 0.62, H * 0.24, 108, 114);
       const badgeCol = costume === 'seragam_sd' ? '#dc2626' : costume === 'seragam_smp' ? '#1d4ed8' : '#64748b';
@@ -588,7 +633,7 @@
     }
 
     if (costume === 'astronot') {
-      g.fillStyle = '#f1f5f9';
+      g.fillStyle = cfg.shirt || '#f1f5f9';
       g.fillRect(0, 0, W, H);
       // Chest life-support panel + mission stripes
       g.fillStyle = '#334155';
@@ -605,9 +650,10 @@
     }
 
     if (costume === 'armor') {
-      g.fillStyle = '#334155';
+      const armorBase = cfg.shirt || '#334155';
+      g.fillStyle = armorBase;
       g.fillRect(0, 0, W, H);
-      g.fillStyle = '#64748b';
+      g.fillStyle = adjustHex(T, armorBase, 1.32);
       g.fillRect(36, 36, W - 72, H * 0.46);
       g.strokeStyle = pCol;
       g.lineWidth = 14;
@@ -638,6 +684,16 @@
       for (let y = 0; y < H; y += sz) {
         for (let x = 0; x < W; x += sz) {
           if (((x / sz) + (y / sz)) % 2 === 0) g.fillRect(x, y, sz, sz);
+        }
+      }
+    } else if (cfg.pattern === 'polkadot') {
+      const step = 64;
+      for (let row = 0; row < H / step + 1; row++) {
+        const xOff = (row % 2) * (step * 0.5);
+        for (let col = -1; col < W / step + 1; col++) {
+          g.beginPath();
+          g.arc(col * step + xOff, row * step, 17, 0, Math.PI * 2);
+          g.fill();
         }
       }
     }
@@ -742,12 +798,51 @@
     g.fillText(label, W / 2, H / 2 + 4);
   }
 
+  // ---- 4×4 Face Expression & Lip-Sync Atlas Generator (2048×2048 PNG for Blender!) ----
+  function paintFaceAtlasCanvas(T, canvas, cfg) {
+    const cols = 4;
+    const rows = 4;
+    const cellSize = Math.floor(canvas.width / cols);
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, canvas.width, canvas.height);
+
+    const tile = document.createElement('canvas');
+    tile.width = cellSize;
+    tile.height = cellSize;
+
+    const cells = BS.FACE_ATLAS_CELLS || [];
+    const presets = BS.FACE_PRESETS || {};
+
+    cells.forEach((cell, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      if (row >= rows) return;
+
+      const cellCfg = { ...cfg, viseme: 'auto' };
+      const cellState = { blink: false, viseme: 'auto', lookX: 0, lookY: 0 };
+
+      if (cell.preset && presets[cell.preset]) {
+        Object.assign(cellCfg, presets[cell.preset]);
+      }
+      if (cell.blink) {
+        cellState.blink = true;
+      }
+      if (cell.viseme) {
+        cellState.viseme = cell.viseme;
+      }
+
+      paintFaceCanvas(T, tile, cellCfg, cellState);
+      g.drawImage(tile, col * cellSize, row * cellSize, cellSize, cellSize);
+    });
+  }
+
   BS._adjustHex = adjustHex;
   BS._drawStarPath = drawStarPath;
   BS._drawChestIcon = drawChestIcon;
   BS._drawVisemeMouth = drawVisemeMouth;
   BS._drawExpressionMouth = drawExpressionMouth;
   BS.paintFaceCanvas = paintFaceCanvas;
+  BS.paintFaceAtlasCanvas = paintFaceAtlasCanvas;
   BS.paintTorsoCanvas = paintTorsoCanvas;
   BS.paintDecals = paintDecals;
   BS.paintSignboard = paintSignboard;

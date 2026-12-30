@@ -127,7 +127,7 @@
     if (anim === 'sit_chair' || anim === 'sit_type') {
       const typing = anim === 'sit_type';
       o.override = true;
-      o.rootY = isR15 ? -0.92 : -1.12;
+      o.rootY = isR15 ? -1.12 : -1.32;
       o.torsoX = typing ? 0.14 + sin(t * 2.4) * 0.02 : -0.04 + sin(t * 1.8) * 0.02;
       o.headX = typing ? 0.16 + sin(t * 1.6) * 0.03 : 0.04;
       o.headY = typing ? sin(t * 1.1) * 0.10 : sin(t * 0.7) * 0.07;
@@ -350,6 +350,49 @@
       return o;
     }
 
+    if (anim === 'tepuk_tangan') {
+      const clap = Math.abs(sin(t * 7.8));
+      o.override = true;
+      o.rootY = clap * 0.06;
+      o.torsoX = -0.03 + clap * 0.04;
+      o.headX = sin(t * 3.9) * 0.09;
+      o.headZ = cos(t * 3.9) * 0.05;
+      o.lArmX = -0.78;
+      o.rArmX = -0.78;
+      o.lArmY = 0.28 + clap * 0.22;
+      o.rArmY = -0.28 - clap * 0.22;
+      o.lArmZ = 0.16 + clap * 0.14;
+      o.rArmZ = -0.16 - clap * 0.14;
+      if (isR15) {
+        o.lElbow = -0.92;
+        o.rElbow = -0.92;
+      }
+      o.lLegZ = -0.05;
+      o.rLegZ = 0.05;
+      return o;
+    }
+
+    if (anim === 'tidur') {
+      const breath = sin(t * 1.4);
+      const nod = Math.pow(Math.max(0, sin(t * 1.1)), 2);
+      o.override = true;
+      o.rootY = -0.04 + breath * 0.035;
+      o.torsoX = 0.18 + breath * 0.03;
+      o.headX = 0.24 + nod * 0.26;
+      o.headZ = 0.12 + sin(t * 0.7) * 0.06;
+      o.lArmX = 0.06;
+      o.rArmX = 0.06;
+      o.lArmZ = -0.07;
+      o.rArmZ = 0.07;
+      if (isR15) {
+        o.lElbow = -0.16;
+        o.rElbow = -0.16;
+      }
+      o.lLegZ = -0.04;
+      o.rLegZ = 0.04;
+      return o;
+    }
+
     if (anim === 'joget') {
       const beat = t * 5.6;
       const bounce = Math.abs(sin(beat));
@@ -407,6 +450,37 @@
     return pattern[Math.floor((phrase / 2.05) * pattern.length) % pattern.length];
   }
 
+  // Seamless loop durations (seconds) aligned to each clip's primary angular frequency
+  const ANIM_LOOP_DURATIONS = {
+    diam: 1.0,
+    idle: 2.992,
+    walk: 1.496,
+    walk_fast: 0.982,
+    run: 0.668,
+    sit_chair: 3.491,
+    sit_type: 2.618,
+    talk_1: 4.488,
+    talk_2: 3.307,
+    talk_3: 2.856,
+    point: 2.618,
+    nod: 1.208,
+    shake_head: 0.873,
+    shock: 1.396,
+    sad: 4.189,
+    laugh: 1.197,
+    scroll_phone: 2.992,
+    melambai: 1.745,
+    tepuk_tangan: 1.611,
+    tidur: 4.488,
+    joget: 2.244
+  };
+
+  function getAnimationDuration(animName) {
+    return ANIM_LOOP_DURATIONS[animName] || 2.0;
+  }
+
+  BS.ANIM_LOOP_DURATIONS = ANIM_LOOP_DURATIONS;
+  BS.getAnimationDuration = getAnimationDuration;
   BS.evaluateAnimation = evaluateAnimation;
   BS.isDeterministicBlink = isDeterministicBlink;
   BS.visemeFromAudio = visemeFromAudio;

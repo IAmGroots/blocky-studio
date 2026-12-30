@@ -7,8 +7,8 @@
   const BS = (global.BlockyStudio = global.BlockyStudio || {});
 
   const DEFAULT_CONFIG = {
-    name: 'Karakter #12',
-    seed: 12,
+    name: 'Karakter #11',
+    seed: 11,
 
     // 0. Tubuh, Rig & LOD
     rigMode: 'r15',          // r6 | r15
@@ -29,7 +29,7 @@
     eyeColorR: '#2563eb',
     browStyle: 'normal',     // normal | tebal | tipis | galak | sedih | terkejut
     mouthShape: 'antusias',  // antusias | senyum | smirk | ketawa | marah | melet | kaget_o | sedih
-    viseme: 'auto',          // auto | rest | A | I | U | E | O | MBP | FV
+    viseme: 'auto',          // auto | rest | A | I | U | E | O | MBP | FV | L | SZ | WQ
     eyelashes: 'none',       // none | halus | tebal
     eyeBags: false,
     facialHair: 'none',      // none | kumis | janggut | brewok
@@ -49,7 +49,7 @@
     hairHighlight: '#14b8b2',
     hijab: 'none',           // none | bergo | pashmina | syari
     hijabColor: '#1e293b',
-    hat: 'none',             // none | cap_depan | cap_balik | beanie | mahkota | hood_up | helm_proyek | helm_motor | peci | wisuda | koki | polisi | jerami | astronot
+    hat: 'none',             // none | cap_depan | cap_balik | beanie | mahkota | hood_up | helm_proyek | helm_motor | peci | wisuda | koki | polisi | jerami | astronot | baret
     hatColor: '#202c55',
     hatAccent: '#ffc41f',
 
@@ -59,17 +59,17 @@
     outerColor: '#1e293b',
     costume: 'none',         // none | seragam_sd | seragam_smp | seragam_sma | batik | koko | astronot | armor
     shirt: '#14b8b2',
-    pattern: 'polos',        // polos | garis_h | garis_v | colorblock | checker
+    pattern: 'polos',        // polos | garis_h | garis_v | colorblock | checker | polkadot
     patternColor: '#0c7c79',
-    num: '12',
+    num: '11',
     backText: 'BLOCKY',
     showBackPrint: true,
     numColor: '#ffffff',
     numOutline: '#17264f',
-    chestIcon: 'none',       // none | bintang | petir | hati | mahkota
+    chestIcon: 'none',       // none | bintang | petir | hati | mahkota | api
     customLogo: '',          // optional DataURL PNG/SVG
     logoTarget: 'dada',      // dada | punggung | keduanya
-    bottomStyle: 'panjang',  // panjang | pendek | cargo | rok | training | overall | sarung
+    bottomStyle: 'panjang',  // panjang | pendek | cargo | rok | training | overall | sarung | jeans_sobek | celana_kulot
     pants: '#202c55',
     socksColor: '#f2f0ea',
     shoeStyle: 'sneakers',   // sneakers | boots | pantofel | sandal | rollerblades | telanjang
@@ -86,23 +86,23 @@
     glassesColor: '#1b1f2a',
     mask: false,
     maskColor: '#1e2433',
-    neckAcc: 'none',         // none | dasi | dasi_kupu | syal | kalung | lanyard | stetoskop
+    neckAcc: 'none',         // none | dasi | dasi_kupu | syal | kalung | lanyard | stetoskop | bandana | kamera_kalung
     neckColor: '#dc2626',
     wristAcc: 'none',        // none | jam | gelang | sarung_tangan | fingerless | perban
     wristColor: '#1e2433',
     belt: false,
-    backAcc: 'none',         // none | ransel | jubah | sayap | skateboard | gitar | jetpack | quiver | ekor_kucing | ekor_naga
+    backAcc: 'none',         // none | ransel | jubah | sayap | skateboard | gitar | jetpack | quiver | ekor_kucing | ekor_naga | perisai | ekor_rubah
     backColor: '#25315a',
     backAccent: '#ffc41f',
     rightProp: 'none',       // none | mikrofon | gamepad | pedang | boba | hp | laptop | buku | pointer | kamera | kopi | koper | senter | palu | signboard
     leftProp: 'none',        // same options
     propColor: '#14b8b2',
     signText: 'SUBSCRIBE!',
-    vfx: 'none',             // none | idea | question | exclaim | loading | stars | fire
+    vfx: 'none',             // none | idea | question | exclaim | loading | stars | fire | hati
 
     // 5. Pose, Animasi Aktor & Look-At
-    pose: 'dinamis',         // dinamis | santai | hore | lompat | lari | duduk | peace
-    anim: 'idle',            // diam | idle | walk | walk_fast | run | sit_chair | sit_type | talk_1 | talk_2 | talk_3 | point | nod | shake_head | shock | sad | laugh | scroll_phone | melambai | joget
+    pose: 'dinamis',         // dinamis | santai | hore | lompat | lari | duduk | peace | silang_tangan
+    anim: 'idle',            // diam | idle | walk | walk_fast | run | sit_chair | sit_type | talk_1 | talk_2 | talk_3 | point | nod | shake_head | shock | sad | laugh | scroll_phone | melambai | joget | tepuk_tangan | tidur
     lookMode: 'free',        // free | camera | cursor
     headYaw: 0,
     headPitch: 0,
@@ -117,28 +117,102 @@
     stage: 'studio',         // studio | dark | light | podium | greenscreen | transparan
     finish: 'matte',         // matte | vinyl | neon | toon | clay | voxel
     outlineWidth: 0.035,     // 0.01 - 0.08 (for toon)
-    orbitMode: 'camera'      // camera | turntable
+    orbitMode: 'camera',     // camera | turntable
+
+    // 7. Custom 3D Socket Attachments (loaded via actor.loadAttachments in Three.js video!)
+    attachments: []          // [{ socket, glb, name, pos:[x,y,z], rotDeg:[rx,ry,rz], scale, normalize }]
   };
+
+  // Single Source of Truth for all valid enum values & numeric bounds (used by Schema, CLI & AI!)
+  const ENUMS = {
+    rigMode: ['r15', 'r6'],
+    lod: ['video', 'medium', 'high'],
+    headShape: ['blocky', 'silinder', 'kotak', 'chibi'],
+    earStyle: ['none', 'manusia', 'elf', 'kucing', 'kelinci', 'antena'],
+    handShape: ['blocky', 'cgrip', 'jari'],
+    eyeShape: ['bulat', 'anime', 'sipit', 'titik', 'led', 'bintang', 'ketawa', 'kedip'],
+    browStyle: ['normal', 'tebal', 'tipis', 'galak', 'sedih', 'terkejut'],
+    mouthShape: ['antusias', 'senyum', 'smirk', 'ketawa', 'marah', 'melet', 'kaget_o', 'sedih'],
+    viseme: ['auto', 'rest', 'A', 'I', 'U', 'E', 'O', 'MBP', 'FV', 'L', 'SZ', 'WQ'],
+    eyelashes: ['none', 'halus', 'tebal'],
+    facialHair: ['none', 'kumis', 'janggut', 'brewok'],
+    facePaint: ['none', 'sport', 'tribal'],
+    bandaid: ['none', 'pipi', 'hidung'],
+    faceEmote: ['none', 'sweat', 'vein', 'tears', 'pout', 'shine'],
+    hairStyle: ['poni', 'pendek', 'spiky', 'belah_tengah', 'bob', 'ponytail', 'twintails', 'afro', 'cepol', 'double_buns', 'kepang', 'undercut', 'gondrong', 'belah_samping', 'botak'],
+    hijab: ['none', 'bergo', 'pashmina', 'syari'],
+    hat: ['none', 'cap_depan', 'cap_balik', 'beanie', 'mahkota', 'hood_up', 'helm_proyek', 'helm_motor', 'peci', 'wisuda', 'koki', 'polisi', 'jerami', 'astronot', 'baret'],
+    topStyle: ['kaos', 'hoodie', 'varsity', 'lengan_panjang'],
+    outerLayer: ['none', 'blazer', 'jas_lab', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'apron'],
+    costume: ['none', 'seragam_sd', 'seragam_smp', 'seragam_sma', 'batik', 'koko', 'astronot', 'armor'],
+    pattern: ['polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot'],
+    chestIcon: ['none', 'bintang', 'petir', 'hati', 'mahkota', 'api'],
+    logoTarget: ['dada', 'punggung', 'keduanya'],
+    bottomStyle: ['panjang', 'pendek', 'cargo', 'rok', 'training', 'overall', 'sarung', 'jeans_sobek', 'celana_kulot'],
+    shoeStyle: ['sneakers', 'boots', 'pantofel', 'sandal', 'rollerblades', 'telanjang'],
+    hpStyle: ['none', 'klasik', 'cat_ear'],
+    glasses: ['none', 'bulat', 'kotak', 'hitam', 'visor', 'monocle'],
+    neckAcc: ['none', 'dasi', 'dasi_kupu', 'syal', 'kalung', 'lanyard', 'stetoskop', 'bandana', 'kamera_kalung'],
+    wristAcc: ['none', 'jam', 'gelang', 'sarung_tangan', 'fingerless', 'perban'],
+    backAcc: ['none', 'ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'quiver', 'ekor_kucing', 'ekor_naga', 'perisai', 'ekor_rubah'],
+    rightProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard'],
+    leftProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard'],
+    vfx: ['none', 'idea', 'question', 'exclaim', 'loading', 'stars', 'fire', 'hati'],
+    pose: ['dinamis', 'santai', 'hore', 'lompat', 'lari', 'duduk', 'peace', 'silang_tangan'],
+    anim: ['diam', 'idle', 'walk', 'walk_fast', 'run', 'sit_chair', 'sit_type', 'talk_1', 'talk_2', 'talk_3', 'point', 'nod', 'shake_head', 'shock', 'sad', 'laugh', 'scroll_phone', 'melambai', 'joget', 'tepuk_tangan', 'tidur'],
+    lookMode: ['free', 'camera', 'cursor'],
+    lighting: ['studio', 'cyberpunk', 'senja', 'dramatis'],
+    stage: ['studio', 'dark', 'light', 'podium', 'greenscreen', 'transparan'],
+    finish: ['matte', 'vinyl', 'neon', 'toon', 'clay', 'voxel'],
+    orbitMode: ['camera', 'turntable'],
+    socket: ['rightHand', 'leftHand', 'headTop', 'face', 'neck', 'chest', 'back', 'waist', 'overhead']
+  };
+
+  const NUMERIC_BOUNDS = {
+    seed: [0, 999999],
+    heightScale: [0.72, 1.22],
+    widthScale: [0.78, 1.28],
+    headScale: [0.78, 1.30],
+    limbLength: [0.80, 1.20],
+    blushIntensity: [0, 100],
+    headYaw: [-45, 45],
+    headPitch: [-30, 30],
+    headTilt: [-25, 25],
+    leftArmOffset: [-90, 90],
+    rightArmOffset: [-90, 90],
+    outlineWidth: [0.01, 0.08]
+  };
+
+  const COLOR_KEYS = [
+    'skin', 'eyeColor', 'eyeColorR', 'blushColor',
+    'hair', 'hairHighlight', 'hijabColor', 'hatColor', 'hatAccent',
+    'outerColor', 'shirt', 'patternColor', 'numColor', 'numOutline',
+    'pants', 'socksColor', 'shoe', 'sole', 'laces', 'shoeStripe',
+    'hpBody', 'hpAccent', 'glassesColor', 'maskColor', 'neckColor',
+    'wristColor', 'backColor', 'backAccent', 'propColor'
+  ];
 
   const SWATCHES = {
-    skin: ['#fde0c9', '#f4b78f', '#e59d73', '#c67d53', '#8d5535', '#5a3420'],
-    hair: ['#1b1820', '#4a2e1b', '#a8652e', '#e2b857', '#d9485f', '#2463eb', '#e8eef5', '#8b5cf6'],
-    vibrant: ['#14b8b2', '#202c55', '#ef4444', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#1e2433', '#f2f0ea'],
-    eye: ['#5a2f1d', '#1f2937', '#2563eb', '#059669', '#9333ea', '#dc2626', '#d97706']
+    skin: ['#fff0e1', '#ffe6d4', '#fde0c9', '#f4b78f', '#e59d73', '#c67d53', '#a66843', '#8d5535', '#5a3420', '#3e2315'],
+    hair: ['#1b1820', '#4a2e1b', '#a8652e', '#e2b857', '#e86a2c', '#d9485f', '#2463eb', '#14b8b2', '#8b5cf6', '#e8eef5'],
+    vibrant: ['#14b8b2', '#202c55', '#ef4444', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#38bdf8', '#1e2433', '#f2f0ea'],
+    eye: ['#5a2f1d', '#1f2937', '#2563eb', '#06b6d4', '#059669', '#9333ea', '#ec4899', '#dc2626', '#d97706', '#64748b']
   };
 
-  // Quick expression presets that map onto the Mix & Match face controls
+  // Quick expression presets (12 = 4×3 balanced grid!)
   const FACE_PRESETS = {
-    antusias: { eyeShape: 'bulat', browStyle: 'normal', mouthShape: 'antusias', faceEmote: 'none' },
-    senyum: { eyeShape: 'bulat', browStyle: 'normal', mouthShape: 'senyum', faceEmote: 'none' },
-    kedip: { eyeShape: 'kedip', browStyle: 'normal', mouthShape: 'senyum', faceEmote: 'none' },
-    cool: { eyeShape: 'sipit', browStyle: 'tebal', mouthShape: 'smirk', faceEmote: 'none' },
-    ketawa: { eyeShape: 'ketawa', browStyle: 'normal', mouthShape: 'ketawa', faceEmote: 'none' },
-    marah: { eyeShape: 'anime', browStyle: 'galak', mouthShape: 'marah', faceEmote: 'vein' },
-    bintang: { eyeShape: 'bintang', browStyle: 'terkejut', mouthShape: 'antusias', faceEmote: 'none' },
-    melet: { eyeShape: 'kedip', browStyle: 'normal', mouthShape: 'melet', faceEmote: 'none' },
-    kaget: { eyeShape: 'bulat', browStyle: 'terkejut', mouthShape: 'kaget_o', faceEmote: 'sweat' },
-    sedih: { eyeShape: 'bulat', browStyle: 'sedih', mouthShape: 'sedih', faceEmote: 'tears' }
+    antusias: { eyeShape: 'bulat', browStyle: 'normal', mouthShape: 'antusias', faceEmote: 'none', eyeBags: false },
+    senyum: { eyeShape: 'bulat', browStyle: 'normal', mouthShape: 'senyum', faceEmote: 'none', eyeBags: false },
+    kedip: { eyeShape: 'kedip', browStyle: 'normal', mouthShape: 'senyum', faceEmote: 'none', eyeBags: false },
+    cool: { eyeShape: 'sipit', browStyle: 'tebal', mouthShape: 'smirk', faceEmote: 'none', eyeBags: false },
+    ketawa: { eyeShape: 'ketawa', browStyle: 'normal', mouthShape: 'ketawa', faceEmote: 'none', eyeBags: false },
+    marah: { eyeShape: 'anime', browStyle: 'galak', mouthShape: 'marah', faceEmote: 'vein', eyeBags: false },
+    bintang: { eyeShape: 'bintang', browStyle: 'terkejut', mouthShape: 'antusias', faceEmote: 'none', eyeBags: false },
+    melet: { eyeShape: 'kedip', browStyle: 'normal', mouthShape: 'melet', faceEmote: 'none', eyeBags: false },
+    kaget: { eyeShape: 'bulat', browStyle: 'terkejut', mouthShape: 'kaget_o', faceEmote: 'sweat', eyeBags: false },
+    sedih: { eyeShape: 'bulat', browStyle: 'sedih', mouthShape: 'sedih', faceEmote: 'tears', eyeBags: false },
+    ngantuk: { eyeShape: 'sipit', browStyle: 'sedih', mouthShape: 'kaget_o', faceEmote: 'none', eyeBags: true },
+    malu: { eyeShape: 'anime', browStyle: 'sedih', mouthShape: 'senyum', faceEmote: 'pout', blushIntensity: 78, eyeBags: false }
   };
 
   // Full R6 + R15 pose definitions (elbows & knees apply in R15 mode)
@@ -215,7 +289,7 @@
     },
     duduk: {
       label: 'Duduk',
-      rootY: -0.95,
+      rootY: -1.12,
       torsoRot: [-0.04, 0, 0],
       headRot: [0.04, 0.04, -0.02],
       leftArm: [-0.48, 0, -0.18],
@@ -240,6 +314,20 @@
       rightLeg: [-0.08, 0, 0.06],
       leftKnee: 0.10,
       rightKnee: 0.05
+    },
+    silang_tangan: {
+      label: 'Tangan Silang',
+      rootY: 0,
+      torsoRot: [-0.03, 0.12, 0],
+      headRot: [0.02, -0.10, -0.04],
+      leftArm: [-0.68, 0.42, 0.34],
+      rightArm: [-0.74, -0.42, -0.34],
+      leftElbow: -1.18,
+      rightElbow: -1.18,
+      leftLeg: [0.02, 0, -0.08],
+      rightLeg: [-0.04, 0, 0.08],
+      leftKnee: 0.04,
+      rightKnee: 0.04
     }
   };
 
@@ -642,7 +730,7 @@
     const pal = pick(palettes);
     const useHijab = Math.random() < 0.16;
     const hat = !useHijab && Math.random() < 0.42
-      ? pick(['cap_depan', 'cap_balik', 'beanie', 'mahkota', 'helm_proyek', 'peci', 'koki', 'jerami'])
+      ? pick(['cap_depan', 'cap_balik', 'beanie', 'mahkota', 'helm_proyek', 'peci', 'koki', 'jerami', 'baret'])
       : 'none';
     const hpStyle = !useHijab && hat === 'none' && Math.random() < 0.55 ? pick(['klasik', 'cat_ear']) : 'none';
     const numVal = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
@@ -691,15 +779,15 @@
       outerColor: pal.pants,
       costume: 'none',
       shirt: pal.primary,
-      pattern: pick(['polos', 'polos', 'garis_h', 'garis_v', 'colorblock', 'checker']),
+      pattern: pick(['polos', 'polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot']),
       patternColor: pal.secondary,
       num: Math.random() < 0.7 ? numVal : '',
       backText: pick(['BLOCKY', 'HERO', 'STAR', 'NOVA', 'VIBE', 'PRO']),
       showBackPrint: true,
       numColor: '#ffffff',
       numOutline: pal.pants,
-      chestIcon: pick(['none', 'none', 'bintang', 'petir', 'hati', 'mahkota']),
-      bottomStyle: pick(['panjang', 'pendek', 'cargo', 'training']),
+      chestIcon: pick(['none', 'none', 'bintang', 'petir', 'hati', 'mahkota', 'api']),
+      bottomStyle: pick(['panjang', 'pendek', 'cargo', 'training', 'jeans_sobek', 'celana_kulot']),
       pants: pal.pants,
       socksColor: '#f2f0ea',
       shoeStyle: pick(['sneakers', 'sneakers', 'boots', 'rollerblades', 'sandal']),
@@ -715,22 +803,22 @@
       glassesColor: Math.random() < 0.5 ? '#1b1f2a' : pal.accent,
       mask: Math.random() < 0.14,
       maskColor: '#1e2433',
-      neckAcc: Math.random() < 0.3 ? pick(['dasi', 'syal', 'kalung', 'lanyard']) : 'none',
+      neckAcc: Math.random() < 0.32 ? pick(['dasi', 'syal', 'kalung', 'lanyard', 'bandana', 'kamera_kalung']) : 'none',
       neckColor: pal.accent,
       wristAcc: Math.random() < 0.35 ? pick(['jam', 'gelang', 'fingerless']) : 'none',
       wristColor: pal.pants,
       belt: Math.random() < 0.3,
-      backAcc: Math.random() < 0.55 ? pick(['ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'ekor_kucing']) : 'none',
+      backAcc: Math.random() < 0.55 ? pick(['ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'perisai', 'ekor_kucing', 'ekor_rubah']) : 'none',
       backColor: pal.pants,
       backAccent: pal.accent,
       rightProp: Math.random() < 0.55 ? pick(['mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'kopi', 'kamera', 'senter', 'pointer']) : 'none',
       leftProp: Math.random() < 0.25 ? pick(['buku', 'kopi', 'hp']) : 'none',
       propColor: pal.accent,
       signText: 'HALO!',
-      vfx: Math.random() < 0.22 ? pick(['idea', 'question', 'exclaim', 'stars']) : 'none',
+      vfx: Math.random() < 0.22 ? pick(['idea', 'question', 'exclaim', 'stars', 'hati']) : 'none',
 
-      pose: pick(['dinamis', 'santai', 'hore', 'lompat', 'peace']),
-      anim: pick(['idle', 'walk', 'talk_1', 'melambai', 'joget']),
+      pose: pick(['dinamis', 'santai', 'hore', 'lompat', 'peace', 'silang_tangan']),
+      anim: pick(['idle', 'walk', 'talk_1', 'melambai', 'joget', 'tepuk_tangan']),
       lookMode: 'free',
       lighting: pick(['studio', 'studio', 'cyberpunk', 'senja', 'dramatis']),
       stage: pick(['studio', 'dark', 'podium', 'light']),
@@ -738,8 +826,28 @@
     };
   }
 
+  function sanitizeAttachment(item) {
+    if (!item || typeof item !== 'object') return null;
+    const socket = ENUMS.socket.includes(item.socket) ? item.socket : null;
+    const glb = typeof item.glb === 'string' ? item.glb.trim().slice(0, 256) : '';
+    if (!socket || !glb) return null;
+    const vec3 = (v, def) => (Array.isArray(v) && v.length === 3
+      ? v.map((n, i) => (Number.isFinite(Number(n)) ? Number(n) : def[i]))
+      : [...def]);
+    const scaleNum = Number(item.scale);
+    return {
+      socket,
+      glb,
+      name: typeof item.name === 'string' ? item.name.trim().slice(0, 48) : '',
+      pos: vec3(item.pos, [0, 0, 0]),
+      rotDeg: vec3(item.rotDeg, [0, 0, 0]),
+      scale: Number.isFinite(scaleNum) ? Math.max(0.05, Math.min(10, scaleNum)) : 1.0,
+      normalize: item.normalize !== false
+    };
+  }
+
   function sanitizeConfig(raw) {
-    const out = { ...DEFAULT_CONFIG };
+    const out = { ...DEFAULT_CONFIG, attachments: [] };
     if (!raw || typeof raw !== 'object') return out;
     // Migrate legacy v1 keys gracefully
     if ('hp' in raw && !('hpStyle' in raw)) {
@@ -753,30 +861,80 @@
     }
     for (const k of Object.keys(DEFAULT_CONFIG)) {
       if (raw[k] === undefined || raw[k] === null) continue;
+      if (k === 'attachments') {
+        if (Array.isArray(raw.attachments)) {
+          out.attachments = raw.attachments.map(sanitizeAttachment).filter(Boolean).slice(0, 12);
+        }
+        continue;
+      }
       const defType = typeof DEFAULT_CONFIG[k];
       if (defType === 'boolean') out[k] = Boolean(raw[k]);
       else if (defType === 'number') {
         const n = Number(raw[k]);
-        if (Number.isFinite(n)) out[k] = n;
+        if (Number.isFinite(n)) {
+          const b = NUMERIC_BOUNDS[k];
+          out[k] = b ? Math.max(b[0], Math.min(b[1], n)) : n;
+        }
       } else if (defType === 'string') {
         if (k === 'customLogo') {
           out[k] = String(raw[k]).startsWith('data:image/') ? String(raw[k]) : '';
         } else {
           const maxLen = k === 'name' ? 28 : k === 'signText' ? 18 : k === 'backText' ? 10 : k === 'num' ? 4 : 32;
-          out[k] = String(raw[k]).slice(0, maxLen);
+          const val = String(raw[k]).slice(0, maxLen);
+          if (ENUMS[k] && !ENUMS[k].includes(val)) continue;
+          out[k] = val;
         }
       }
     }
     return out;
   }
 
+  // Standard 9 attachment sockets (Three.js runtime + Blender Empty nodes)
+  const SOCKET_DEFS = [
+    { key: 'rightHand', nodeName: 'Socket_RightHand', label: 'Tangan Kanan', bone: 'Forearm.R' },
+    { key: 'leftHand', nodeName: 'Socket_LeftHand', label: 'Tangan Kiri', bone: 'Forearm.L' },
+    { key: 'headTop', nodeName: 'Socket_HeadTop', label: 'Atas Kepala', bone: 'Head' },
+    { key: 'face', nodeName: 'Socket_Face', label: 'Wajah', bone: 'Head' },
+    { key: 'neck', nodeName: 'Socket_Neck', label: 'Leher', bone: 'Torso' },
+    { key: 'chest', nodeName: 'Socket_Chest', label: 'Dada', bone: 'Torso' },
+    { key: 'back', nodeName: 'Socket_Back', label: 'Punggung', bone: 'Torso' },
+    { key: 'waist', nodeName: 'Socket_Waist', label: 'Pinggang', bone: 'Torso' },
+    { key: 'overhead', nodeName: 'Socket_Overhead', label: 'Atas VFX', bone: 'Head' }
+  ];
+
+  // 4×4 Face Expression & Lip-Sync Atlas layout (16 cells, index 0..15)
+  const FACE_ATLAS_CELLS = [
+    { id: 'antusias', label: 'Antusias', preset: 'antusias' },
+    { id: 'senyum', label: 'Senyum', preset: 'senyum' },
+    { id: 'kedip', label: 'Kedip', preset: 'kedip' },
+    { id: 'ketawa', label: 'Ketawa', preset: 'ketawa' },
+    { id: 'cool', label: 'Cool', preset: 'cool' },
+    { id: 'marah', label: 'Marah', preset: 'marah' },
+    { id: 'kaget', label: 'Kaget', preset: 'kaget' },
+    { id: 'sedih', label: 'Sedih', preset: 'sedih' },
+    { id: 'bintang', label: 'Bintang', preset: 'bintang' },
+    { id: 'melet', label: 'Melet', preset: 'melet' },
+    { id: 'ngantuk', label: 'Ngantuk', preset: 'ngantuk' },
+    { id: 'malu', label: 'Malu', preset: 'malu' },
+    { id: 'blink', label: 'Mata Tutup', blink: true },
+    { id: 'viseme_A', label: 'Viseme A', viseme: 'A' },
+    { id: 'viseme_I', label: 'Viseme I', viseme: 'I' },
+    { id: 'viseme_O', label: 'Viseme O', viseme: 'O' }
+  ];
+
   BS.DEFAULT_CONFIG = DEFAULT_CONFIG;
+  BS.ENUMS = ENUMS;
+  BS.NUMERIC_BOUNDS = NUMERIC_BOUNDS;
+  BS.COLOR_KEYS = COLOR_KEYS;
   BS.SWATCHES = SWATCHES;
   BS.FACE_PRESETS = FACE_PRESETS;
   BS.POSES = POSES;
   BS.LIGHTING_PRESETS = LIGHTING_PRESETS;
   BS.STAGE_PRESETS = STAGE_PRESETS;
   BS.PRESETS = PRESETS;
+  BS.SOCKET_DEFS = SOCKET_DEFS;
+  BS.FACE_ATLAS_CELLS = FACE_ATLAS_CELLS;
+  BS._sanitizeAttachment = sanitizeAttachment;
   BS.generateRandomConfig = generateRandomConfig;
   BS.sanitizeConfig = sanitizeConfig;
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

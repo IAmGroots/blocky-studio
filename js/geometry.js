@@ -48,6 +48,7 @@
     const g = new T.BoxGeometry(w, h, d, total, total, total);
     const pos = g.attributes.position;
     const norm = g.attributes.normal;
+    const uv = g.attributes.uv;
     const v = new T.Vector3();
     const c = new T.Vector3();
     const hi = new T.Vector3(w * 0.5 - rr, h * 0.5 - rr, d * 0.5 - rr);
@@ -60,6 +61,9 @@
     }
 
     for (let i = 0; i < pos.count; i++) {
+      const onx = norm.getX(i);
+      const ony = norm.getY(i);
+      const onz = norm.getZ(i);
       const rx = remap(pos.getX(i), w, xs);
       const ry = remap(pos.getY(i), h, ys);
       const rz = remap(pos.getZ(i), d, zs);
@@ -67,13 +71,25 @@
       c.copy(v).clamp(lo, hi);
       v.sub(c);
       const len = v.length();
+      let fx = rx, fy = ry, fz = rz;
       if (len > 1e-6) {
         v.divideScalar(len);
         norm.setXYZ(i, v.x, v.y, v.z);
         c.addScaledVector(v, rr);
-        pos.setXYZ(i, c.x, c.y, c.z);
+        fx = c.x; fy = c.y; fz = c.z;
+        pos.setXYZ(i, fx, fy, fz);
       } else {
-        pos.setXYZ(i, rx, ry, rz);
+        pos.setXYZ(i, fx, fy, fz);
+      }
+      // Proportionally remap UVs to actual rounded coordinates (zero bevel UV stretching!)
+      if (uv) {
+        if (Math.abs(onz) > 0.5) {
+          uv.setXY(i, onz > 0 ? 0.5 + fx / w : 0.5 - fx / w, 0.5 + fy / h);
+        } else if (Math.abs(onx) > 0.5) {
+          uv.setXY(i, onx > 0 ? 0.5 - fz / d : 0.5 + fz / d, 0.5 + fy / h);
+        } else {
+          uv.setXY(i, 0.5 + fx / w, ony > 0 ? 0.5 - fz / d : 0.5 + fz / d);
+        }
       }
     }
     return g;

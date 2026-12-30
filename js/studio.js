@@ -179,14 +179,14 @@
       camState.targetLookY = 3.15;
     }
 
-    // ---- Camera State & Views (True Camera Orbit vs Turntable) ----
+    // ---- Camera State & Views (Calibrated for ~4.0-head Chibi Tinggi height 6.22!) ----
     let currentCfg = { ...BS.DEFAULT_CONFIG };
     const CAM_VIEWS = {
-      hero: { yaw: 0.30, pitch: 0.11, zoom: 1.04, lookY: 3.35 },
-      depan: { yaw: 0.0, pitch: 0.06, zoom: 1.02, lookY: 3.32 },
-      samping: { yaw: -1.38, pitch: 0.08, zoom: 1.04, lookY: 3.32 },
-      belakang: { yaw: Math.PI, pitch: 0.10, zoom: 1.04, lookY: 3.32 },
-      wajah: { yaw: 0.14, pitch: 0.04, zoom: 0.48, lookY: 4.92 }
+      hero: { yaw: 0.30, pitch: 0.11, zoom: 1.05, lookY: 3.55 },
+      depan: { yaw: 0.0, pitch: 0.06, zoom: 1.03, lookY: 3.52 },
+      samping: { yaw: -1.38, pitch: 0.08, zoom: 1.05, lookY: 3.52 },
+      belakang: { yaw: Math.PI, pitch: 0.10, zoom: 1.05, lookY: 3.52 },
+      wajah: { yaw: 0.14, pitch: 0.04, zoom: 0.46, lookY: 5.42 }
     };
 
     const camState = {
@@ -209,7 +209,7 @@
       camState.targetPitch = v.pitch;
       camState.targetZoom = v.zoom;
       const hFactor = (currentCfg.heightScale || 1) * (0.5 + 0.5 * (currentCfg.limbLength || 1));
-      camState.targetLookY = viewKey === 'wajah' ? 4.92 * hFactor : 3.35 * hFactor;
+      camState.targetLookY = viewKey === 'wajah' ? 5.42 * hFactor : 3.55 * hFactor;
       if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         camState.yaw = camState.targetYaw;
         camState.pitch = camState.targetPitch;
@@ -331,7 +331,7 @@
       dom.style.height = '100%';
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      camState.baseDist = Math.max(16.6, 8.2 / (0.536 * camera.aspect));
+      camState.baseDist = Math.max(17.6, 8.6 / (0.536 * camera.aspect));
     }
     const ro = new ResizeObserver(resize);
     ro.observe(viewportEl);
@@ -488,9 +488,158 @@
     }
     global.requestAnimationFrame(tick);
 
+    // ---- Custom Socket Props & Gizmo Manager (Blender -> Studio & Three.js Testing!) ----
+    let socketsVisible = false;
+    const customSocketProps = new Map(); // socketName -> { name, holder, transform: { x,y,z, rx,ry,rz, scale } }
+
+    function setShowSockets(visible) {
+      socketsVisible = Boolean(visible);
+      actor.setShowSockets(socketsVisible);
+    }
+
+    function setHighlightSocket(socketName) {
+      actor.setHighlightSocket(socketName);
+    }
+
+    function disposeObjectTree(obj) {
+      if (!obj) return;
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          if (child.geometry && typeof child.geometry.dispose === 'function') child.geometry.dispose();
+          const ms = Array.isArray(child.material) ? child.material : [child.material];
+          ms.forEach((m) => {
+            if (!m) return;
+            if (m.map && typeof m.map.dispose === 'function') m.map.dispose();
+            if (typeof m.dispose === 'function') m.dispose();
+          });
+        }
+      });
+    }
+
+    function clearSocketProp(socketName) {
+      const entry = customSocketProps.get(socketName);
+      if (entry) {
+        actor.detach(socketName, entry.holder);
+        disposeObjectTree(entry.holder);
+        customSocketProps.delete(socketName);
+        return true;
+      }
+      return actor.detach(socketName, 'studio-prop') > 0;
+    }
+
+    function applySocketPropTransform(entry) {
+      const tr = entry.transform;
+      const d = Math.PI / 180;
+      entry.holder.position.set(tr.x, tr.y, tr.z);
+      entry.holder.rotation.set(tr.rx * d, tr.ry * d, tr.rz * d);
+      entry.holder.scale.setScalar(tr.scale);
+    }
+
+    function registerSocketProp(socketName, label, modelRoot) {
+      clearSocketProp(socketName);
+      // Normalize bounding box max extent to ~1.05 studio units so Blender meters or cm assets fit right away
+      const box3 = new T.Box3().setFromObject(modelRoot);
+      const size = new T.Vector3();
+      const center = new T.Vector3();
+      box3.getSize(size);
+      box3.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+      const normScale = 1.05 / maxDim;
+
+      const normWrap = new T.Group();
+      normWrap.name = `CustomProp_${label.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      modelRoot.position.sub(center);
+      modelRoot.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+      normWrap.add(modelRoot);
+      normWrap.scale.setScalar(normScale);
+
+      const holder = new T.Group();
+      holder.name = `Holder_${socketName}`;
+      holder.add(normWrap);
+
+      const entry = {
+        name: label,
+        socketName,
+        holder,
+        transform: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1 }
+      };
+      applySocketPropTransform(entry);
+      actor.attach(socketName, holder, { tag: 'studio-prop' });
+      customSocketProps.set(socketName, entry);
+      return { name: entry.name, socketName, transform: { ...entry.transform } };
+    }
+
+    function loadCustomPropGLB(socketName, file) {
+      return new Promise((resolve, reject) => {
+        if (!T.GLTFLoader) {
+          reject(new Error('GLTFLoader belum termuat.'));
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const loader = new T.GLTFLoader();
+        loader.load(
+          url,
+          (gltf) => {
+            URL.revokeObjectURL(url);
+            const rootModel = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+            if (!rootModel) {
+              reject(new Error('File .GLB kosong atau tidak memiliki mesh.'));
+              return;
+            }
+            resolve(registerSocketProp(socketName, file.name, rootModel));
+          },
+          undefined,
+          (err) => {
+            URL.revokeObjectURL(url);
+            reject(err || new Error('Gagal memuat file .GLB'));
+          }
+        );
+      });
+    }
+
+    function attachDemoProp(socketName) {
+      const grp = new T.Group();
+      const bodyMat = new T.MeshStandardMaterial({ color: 0x14b8b2, roughness: 0.32, metalness: 0.15 });
+      const ringMat = new T.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.65 });
+      const core = new T.Mesh(BS.createBevelBox(T, 0.72, 0.72, 0.72, 0.14, 2), bodyMat);
+      const band = new T.Mesh(new T.TorusGeometry(0.46, 0.06, 8, 20), ringMat);
+      band.rotation.x = Math.PI / 2;
+      const tip = new T.Mesh(new T.ConeGeometry(0.16, 0.36, 6), ringMat);
+      tip.position.set(0, 0.56, 0);
+      grp.add(core, band, tip);
+      return registerSocketProp(socketName, 'Tes Kubus Prop', grp);
+    }
+
+    function updateSocketPropTransform(socketName, partial) {
+      const entry = customSocketProps.get(socketName);
+      if (!entry) return null;
+      Object.assign(entry.transform, partial);
+      applySocketPropTransform(entry);
+      return { name: entry.name, socketName, transform: { ...entry.transform } };
+    }
+
+    function getSocketPropState(socketName) {
+      const entry = customSocketProps.get(socketName);
+      if (!entry) return null;
+      return { name: entry.name, socketName, transform: { ...entry.transform } };
+    }
+
+    function getAllSocketPropSummary() {
+      const out = [];
+      customSocketProps.forEach((v, k) => out.push({ socketName: k, name: v.name }));
+      return out;
+    }
+
     // ---- Thumbnail Capture ----
     function captureThumbnail() {
+      if (socketsVisible) actor.setShowSockets(false);
       renderer.render(scene, camera);
+      if (socketsVisible) actor.setShowSockets(true);
       const thumb = document.createElement('canvas');
       thumb.width = 160;
       thumb.height = 180;
@@ -548,6 +697,7 @@
       const prevBlob = contactBlob.visible;
       const prevPodium = podiumGroup.visible;
 
+      if (socketsVisible) actor.setShowSockets(false);
       renderer.setPixelRatio(Math.min(scale * 1.25, 3));
       renderer.setSize(w, h, false);
 
@@ -575,6 +725,7 @@
       shadowFloor.visible = prevFloor;
       contactBlob.visible = prevBlob;
       podiumGroup.visible = prevPodium;
+      if (socketsVisible) actor.setShowSockets(true);
       renderer.setPixelRatio(prevPR);
       renderer.setSize(w, h, false);
       renderer.render(scene, camera);
@@ -597,6 +748,7 @@
         const prevPodium = podiumGroup.visible;
         const prevPlaying = isPlaying;
         isPlaying = true;
+        if (socketsVisible) actor.setShowSockets(false);
 
         if (bgMode === 'transparent' || bgMode === 'greenscreen') {
           shadowFloor.visible = false;
@@ -636,6 +788,7 @@
           contactBlob.visible = prevBlob;
           podiumGroup.visible = prevPodium;
           isPlaying = prevPlaying;
+          if (socketsVisible) actor.setShowSockets(true);
           const blob = new Blob(chunks, { type: 'video/webm' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -651,6 +804,7 @@
           contactBlob.visible = prevBlob;
           podiumGroup.visible = prevPodium;
           isPlaying = prevPlaying;
+          if (socketsVisible) actor.setShowSockets(true);
           reject(e.error || new Error('Gagal merekam WebM'));
         };
 
@@ -667,8 +821,16 @@
       });
     }
 
-    // ---- Export 3D .GLB (Optimized LOD mesh!) ----
-    function exportGLB(filename = 'karakter-blocky.glb') {
+    // ---- Export 3D .GLB (Blender-Ready: Named Rig/Materials, A/T-Pose, 1.60m Scale, Baked Clips & 9 Socket Empties!) ----
+    function exportGLB(filenameOrOpts = 'karakter-blocky.glb') {
+      const opts = typeof filenameOrOpts === 'string'
+        ? { filename: filenameOrOpts }
+        : (filenameOrOpts || {});
+      const filename = opts.filename || 'karakter-blocky.glb';
+      const poseMode = opts.poseMode || 'active';     // 'active' | 'a_pose' | 't_pose'
+      const scaleMode = opts.scaleMode || 'blender';  // 'blender' (1.60m) | 'studio' (6.22u)
+      const animMode = opts.animMode || 'active';     // 'none' | 'active' | 'pack'
+
       return new Promise((resolve, reject) => {
         if (!T.GLTFExporter) {
           reject(new Error('GLTFExporter belum termuat.'));
@@ -677,15 +839,55 @@
         const exporter = new T.GLTFExporter();
         const prevRotY = actor.root.rotation.y;
         const prevPos = actor.root.position.clone();
+        const prevScale = actor.root.scale.clone();
+
+        const restore = () => {
+          actor.setPoseOverride('none');
+          actor.root.rotation.y = prevRotY;
+          actor.root.position.copy(prevPos);
+          actor.root.scale.copy(prevScale);
+          if (socketsVisible) actor.setShowSockets(true);
+          actor.setTime(timelineT);
+          actor.root.updateMatrixWorld(true);
+        };
+
+        // Hide debug gizmos (Empty Socket_* parent groups remain visible & export cleanly to Blender!)
+        actor.setShowSockets(false);
         actor.root.rotation.y = 0;
         actor.root.position.set(0, 0, 0);
+        const unitScale = scaleMode === 'blender' ? (1.60 / 6.22) : 1.0;
+        actor.root.scale.setScalar(unitScale);
+        actor.root.userData.blockyStudio = {
+          version: 2,
+          rigMode: currentCfg.rigMode,
+          scaleMode,
+          poseMode,
+          heightMeters: Number((1.60 * (currentCfg.heightScale || 1)).toFixed(2))
+        };
+
+        // Bake deterministic AnimationClips if requested
+        const animations = [];
+        if (animMode === 'active') {
+          const activeAnim = currentCfg.anim || 'idle';
+          if (activeAnim !== 'diam') animations.push(actor.bakeAnimationClip(activeAnim));
+        } else if (animMode === 'pack') {
+          const packList = ['idle', 'walk', 'run', 'talk_1', 'melambai', 'joget'];
+          if (currentCfg.anim && currentCfg.anim !== 'diam' && !packList.includes(currentCfg.anim)) {
+            packList.unshift(currentCfg.anim);
+          }
+          packList.forEach((animName) => animations.push(actor.bakeAnimationClip(animName)));
+        }
+
+        // Apply requested rest pose AFTER baking clips so rest pose is clean A/T-Pose!
+        if (poseMode === 'a_pose' || poseMode === 't_pose') {
+          actor.setPoseOverride(poseMode);
+        }
         actor.root.updateMatrixWorld(true);
 
         exporter.parse(
           actor.root,
           (result) => {
-            actor.root.rotation.y = prevRotY;
-            actor.root.position.copy(prevPos);
+            restore();
             const blob = new Blob([result], { type: 'model/gltf-binary' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -693,16 +895,41 @@
             a.href = url;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            resolve(blob.size);
+            resolve({ bytes: blob.size, clipCount: animations.length, socketCount: Object.keys(actor.sockets).length });
           },
           (err) => {
-            actor.root.rotation.y = prevRotY;
-            actor.root.position.copy(prevPos);
+            restore();
             reject(err);
           },
-          { binary: true, onlyVisible: true }
+          { binary: true, onlyVisible: true, trs: true, animations }
         );
       });
+    }
+
+    // ---- Export 4×4 Face Expression & Lip-Sync Atlas PNG (2048×2048 for Blender Shader!) ----
+    function exportFaceAtlas(filename = 'karakter-face-atlas-4x4.png') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 2048;
+      BS.paintFaceAtlasCanvas(T, canvas, currentCfg);
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = url;
+      a.click();
+      return { width: 2048, height: 2048, cells: (BS.FACE_ATLAS_CELLS || []).length };
+    }
+
+    // ---- Export Blender Auto-Rig & Face Atlas Python Helper (.py) ----
+    function exportBlenderScript(filename = 'setup_blocky_blender.py') {
+      const py = BS.generateBlenderSetupScript ? BS.generateBlenderSetupScript(currentCfg) : '# Helper belum termuat';
+      const blob = new Blob([py], { type: 'text/x-python;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
     // ---- Export Standalone Three.js Video Runtime Bundle (BlockyActor.bundle.js) ----
@@ -713,6 +940,8 @@
         + ` * Usage in Three.js Video Project:\n`
         + ` *   const actor = BlockyStudio.createBlockyActor(THREE, characterJson);\n`
         + ` *   scene.add(actor.root);\n`
+        + ` *   actor.attach('rightHand', customMesh, { pos: [0,0,0], scale: 1 });\n`
+        + ` *   actor.sockets.headTop.add(customHatMesh);\n`
         + ` *   actor.setAnimation('walk');\n`
         + ` *   actor.setTime(frame / 30); // 100% deterministic for video rendering!\n`
         + ` *   actor.setViseme('A');      // real-time lip-sync\n`
@@ -732,8 +961,15 @@
         body = `(function(global){\n`
           + `  const BS = (global.BlockyStudio = global.BlockyStudio || {});\n`
           + `  BS.DEFAULT_CONFIG = ${JSON.stringify(BS.DEFAULT_CONFIG)};\n`
+          + `  BS.ENUMS = ${JSON.stringify(BS.ENUMS)};\n`
+          + `  BS.NUMERIC_BOUNDS = ${JSON.stringify(BS.NUMERIC_BOUNDS)};\n`
+          + `  BS.COLOR_KEYS = ${JSON.stringify(BS.COLOR_KEYS)};\n`
           + `  BS.FACE_PRESETS = ${JSON.stringify(BS.FACE_PRESETS)};\n`
           + `  BS.POSES = ${JSON.stringify(BS.POSES)};\n`
+          + `  BS.SOCKET_DEFS = ${JSON.stringify(BS.SOCKET_DEFS)};\n`
+          + `  BS.FACE_ATLAS_CELLS = ${JSON.stringify(BS.FACE_ATLAS_CELLS)};\n`
+          + `  const ENUMS = BS.ENUMS, NUMERIC_BOUNDS = BS.NUMERIC_BOUNDS, DEFAULT_CONFIG = BS.DEFAULT_CONFIG, FACE_PRESETS = BS.FACE_PRESETS;\n`
+          + `  const sanitizeAttachment = ${BS._sanitizeAttachment.toString()};\n`
           + `  BS.sanitizeConfig = ${BS.sanitizeConfig.toString()};\n`
           + `  BS.createRNG = ${BS.createRNG.toString()};\n`
           + `  BS.createBevelBox = ${BS.createBevelBox.toString()};\n`
@@ -745,9 +981,12 @@
           + `  const drawVisemeMouth = ${BS._drawVisemeMouth.toString()};\n`
           + `  const drawExpressionMouth = ${BS._drawExpressionMouth.toString()};\n`
           + `  BS.paintFaceCanvas = ${BS.paintFaceCanvas.toString()};\n`
+          + `  BS.paintFaceAtlasCanvas = ${BS.paintFaceAtlasCanvas.toString()};\n`
           + `  BS.paintTorsoCanvas = ${BS.paintTorsoCanvas.toString()};\n`
           + `  BS.paintDecals = ${BS.paintDecals.toString()};\n`
           + `  BS.paintSignboard = ${BS.paintSignboard.toString()};\n`
+          + `  BS.ANIM_LOOP_DURATIONS = ${JSON.stringify(BS.ANIM_LOOP_DURATIONS)};\n`
+          + `  BS.getAnimationDuration = ${BS.getAnimationDuration.toString()};\n`
           + `  BS.evaluateAnimation = ${BS.evaluateAnimation.toString()};\n`
           + `  BS.isDeterministicBlink = ${BS.isDeterministicBlink.toString()};\n`
           + `  BS.visemeFromAudio = ${BS.visemeFromAudio.toString()};\n`
@@ -776,10 +1015,20 @@
       setSynthSpeech,
       playAudioLipSync,
       stopAudioLipSync,
+      setShowSockets,
+      setHighlightSocket,
+      loadCustomPropGLB,
+      attachDemoProp,
+      updateSocketPropTransform,
+      clearSocketProp,
+      getSocketPropState,
+      getAllSocketPropSummary,
       captureThumbnail,
       exportPNG,
       recordWebM,
       exportGLB,
+      exportFaceAtlas,
+      exportBlenderScript,
       exportVideoRuntimeBundle,
       getStats: () => actor.getStats(),
       resize

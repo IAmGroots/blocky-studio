@@ -46,8 +46,23 @@
     const toonMats = {};
     const baseMeta = new Map();
 
+    const MAT_NAMES = {
+      skin: 'Mat_Skin', hair: 'Mat_Hair', hairTip: 'Mat_HairTip', hijab: 'Mat_Hijab',
+      shirt: 'Mat_Shirt', shirtBody: 'Mat_ShirtBody', sleeve: 'Mat_Sleeve', trim: 'Mat_Trim',
+      outer: 'Mat_Outer', pants: 'Mat_Pants', socks: 'Mat_Socks', shoe: 'Mat_Shoe',
+      sole: 'Mat_Sole', laces: 'Mat_Laces', shoeStripe: 'Mat_ShoeStripe',
+      hpBody: 'Mat_HeadphoneBody', hpAccent: 'Mat_HeadphoneAccent',
+      hat: 'Mat_Hat', hatAccent: 'Mat_HatAccent', glassesFrame: 'Mat_GlassesFrame',
+      mask: 'Mat_Mask', neck: 'Mat_Neck', wrist: 'Mat_Wrist',
+      backMain: 'Mat_BackMain', backAccent: 'Mat_BackAccent', propMain: 'Mat_PropMain',
+      metal: 'Mat_Metal', gold: 'Mat_Gold', dark: 'Mat_Dark', white: 'Mat_White',
+      pinkInner: 'Mat_PinkInner', tea: 'Mat_Tea', bobaPearl: 'Mat_BobaPearl', wood: 'Mat_Wood'
+    };
+
     function regMat(key, color, rough, bumpTex = tex.fine, bump = 0.004, extra = {}) {
+      const mName = MAT_NAMES[key] || ('Mat_' + key);
       const m = new T.MeshStandardMaterial({
+        name: mName,
         color,
         roughness: rough,
         roughnessMap: bumpTex,
@@ -58,6 +73,7 @@
         ...extra
       });
       const tm = new T.MeshToonMaterial({
+        name: mName + '_Toon',
         color,
         gradientMap: tex.toonGrad,
         vertexColors: true,
@@ -106,25 +122,120 @@
 
     // Special translucent / emissive / screen materials (stay standard/basic)
     const specMats = {
-      glassesLens: new T.MeshStandardMaterial({ color: 0xaad8ff, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.32 }),
-      darkLens: new T.MeshStandardMaterial({ color: 0x0d1117, roughness: 0.15, metalness: 0.5 }),
-      visor: new T.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.76 }),
-      astroGlass: new T.MeshStandardMaterial({ color: 0xcbeeff, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.30 }),
-      cupGlass: new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, transparent: true, opacity: 0.36 }),
-      screenGlow: new T.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.18 }),
-      flameGlow: new T.MeshBasicMaterial({ color: 0xff8c1a }),
-      vfxYellow: new T.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.85, roughness: 0.2 }),
-      vfxRed: new T.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.6, roughness: 0.25 }),
-      vfxCyan: new T.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.75, roughness: 0.2 }),
-      beamCone: new T.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.18, depthWrite: false, side: T.DoubleSide }),
-      signFace: new T.MeshStandardMaterial({ map: signTex, roughness: 0.5 }),
-      outline: new T.MeshBasicMaterial({ color: 0x0a0d14, side: T.BackSide })
+      glassesLens: new T.MeshStandardMaterial({ name: 'Mat_GlassesLens', color: 0xaad8ff, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.32 }),
+      darkLens: new T.MeshStandardMaterial({ name: 'Mat_DarkLens', color: 0x0d1117, roughness: 0.15, metalness: 0.5 }),
+      visor: new T.MeshStandardMaterial({ name: 'Mat_Visor', color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.76 }),
+      astroGlass: new T.MeshStandardMaterial({ name: 'Mat_AstroGlass', color: 0xcbeeff, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.30 }),
+      cupGlass: new T.MeshStandardMaterial({ name: 'Mat_CupGlass', color: 0xffffff, roughness: 0.12, transparent: true, opacity: 0.36 }),
+      screenGlow: new T.MeshStandardMaterial({ name: 'Mat_ScreenGlow', color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.18 }),
+      flameGlow: new T.MeshBasicMaterial({ name: 'Mat_FlameGlow', color: 0xff8c1a }),
+      vfxYellow: new T.MeshStandardMaterial({ name: 'Mat_VfxYellow', color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.85, roughness: 0.2 }),
+      vfxRed: new T.MeshStandardMaterial({ name: 'Mat_VfxRed', color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.6, roughness: 0.25 }),
+      vfxCyan: new T.MeshStandardMaterial({ name: 'Mat_VfxCyan', color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.75, roughness: 0.2 }),
+      beamCone: new T.MeshBasicMaterial({ name: 'Mat_BeamCone', color: 0xfff3b0, transparent: true, opacity: 0.18, depthWrite: false, side: T.DoubleSide }),
+      signFace: new T.MeshStandardMaterial({ name: 'Mat_SignFace', map: signTex, roughness: 0.5 }),
+      outline: new T.MeshBasicMaterial({ name: 'Mat_ToonOutline', color: 0x0a0d14, side: T.BackSide })
     };
+
+    // ---- Persistent 9 Standard Attachment Sockets (Survive LOD Rebuilds & Export to Blender!) ----
+    const SOCKET_SPEC = (BS.SOCKET_DEFS && BS.SOCKET_DEFS.length) ? BS.SOCKET_DEFS : [
+      { key: 'rightHand', nodeName: 'Socket_RightHand' },
+      { key: 'leftHand', nodeName: 'Socket_LeftHand' },
+      { key: 'headTop', nodeName: 'Socket_HeadTop' },
+      { key: 'face', nodeName: 'Socket_Face' },
+      { key: 'neck', nodeName: 'Socket_Neck' },
+      { key: 'chest', nodeName: 'Socket_Chest' },
+      { key: 'back', nodeName: 'Socket_Back' },
+      { key: 'waist', nodeName: 'Socket_Waist' },
+      { key: 'overhead', nodeName: 'Socket_Overhead' }
+    ];
+
+    const gizmoAssets = {
+      geoms: [
+        new T.OctahedronGeometry(0.11, 0),
+        new T.CylinderGeometry(0.022, 0.022, 0.52, 8),
+        new T.ConeGeometry(0.058, 0.14, 8)
+      ],
+      mats: {
+        core: new T.MeshBasicMaterial({ color: 0x14b8b2, depthTest: false, transparent: true, opacity: 0.94 }),
+        coreActive: new T.MeshBasicMaterial({ color: 0xfacc15, depthTest: false, transparent: true, opacity: 0.98 }),
+        x: new T.MeshBasicMaterial({ color: 0xef4444, depthTest: false, transparent: true, opacity: 0.94 }),
+        y: new T.MeshBasicMaterial({ color: 0x22c55e, depthTest: false, transparent: true, opacity: 0.94 }),
+        z: new T.MeshBasicMaterial({ color: 0x3b82f6, depthTest: false, transparent: true, opacity: 0.94 })
+      }
+    };
+
+    const sockets = {};
+    const socketGizmos = {};
+    const socketGizmoCores = {};
+    let showSocketsFlag = false;
+    let highlightedSocketKey = 'rightHand';
+
+    function createSocketGizmo(key) {
+      const g = new T.Group();
+      g.name = '__socket_gizmo';
+      g.userData.isSocketGizmo = true;
+      g.visible = false;
+
+      const core = new T.Mesh(gizmoAssets.geoms[0], gizmoAssets.mats.core);
+      core.userData.isSocketGizmo = true;
+      core.renderOrder = 999;
+      g.add(core);
+      socketGizmoCores[key] = core;
+
+      const makeAxis = (mat, rx, rz, tx, ty, tz, tipX, tipY, tipZ) => {
+        const stem = new T.Mesh(gizmoAssets.geoms[1], mat);
+        stem.position.set(tx, ty, tz);
+        stem.rotation.set(rx, 0, rz);
+        stem.userData.isSocketGizmo = true;
+        stem.renderOrder = 999;
+        const tip = new T.Mesh(gizmoAssets.geoms[2], mat);
+        tip.position.set(tipX, tipY, tipZ);
+        tip.rotation.set(rx, 0, rz);
+        tip.userData.isSocketGizmo = true;
+        tip.renderOrder = 999;
+        g.add(stem, tip);
+      };
+      // +X Red, +Y Green, +Z Blue
+      makeAxis(gizmoAssets.mats.x, 0, -Math.PI / 2, 0.26, 0, 0, 0.56, 0, 0);
+      makeAxis(gizmoAssets.mats.y, 0, 0, 0, 0.26, 0, 0, 0.56, 0);
+      makeAxis(gizmoAssets.mats.z, Math.PI / 2, 0, 0, 0, 0.26, 0, 0, 0.56);
+      return g;
+    }
+
+    SOCKET_SPEC.forEach((def) => {
+      const sg = new T.Group();
+      sg.name = def.nodeName;
+      sg.userData.blockySocket = def.key;
+      const gz = createSocketGizmo(def.key);
+      sg.add(gz);
+      sockets[def.key] = sg;
+      socketGizmos[def.key] = gz;
+    });
+
+    function refreshSocketGizmos() {
+      Object.entries(socketGizmos).forEach(([k, gz]) => {
+        gz.visible = showSocketsFlag;
+        const isHi = k === highlightedSocketKey;
+        gz.scale.setScalar(isHi ? 1.32 : 0.86);
+        if (socketGizmoCores[k]) {
+          socketGizmoCores[k].material = isHi ? gizmoAssets.mats.coreActive : gizmoAssets.mats.core;
+        }
+      });
+    }
+
+    // Live joint reference map (populated/refreshed on every rig build)
+    const joints = {};
 
     // Runtime rig & mesh registries (rebuilt cleanly if LOD changes)
     let buildState = null;
 
     function buildGeometryRig(lod) {
+      // Detach persistent sockets safely before clearing old rig so custom props survive LOD rebuilds!
+      Object.values(sockets).forEach((sg) => {
+        if (sg.parent) sg.parent.remove(sg);
+      });
+
       // Clear previous rig if rebuilding
       if (buildState) {
         disposeBuild(buildState);
@@ -203,7 +314,7 @@
         return add(p, g, matKey, 0, 0, 0, false, false);
       }
 
-      function makeDecal(p, mapTex, w, h, fn, seg = 20) {
+      function makeDecal(p, mapTex, w, h, fn, seg = 20, meshName = 'Decal', matName = 'Mat_Decal') {
         const g = trackGeom(new T.PlaneGeometry(w, h, seg, seg));
         const q = g.attributes.position;
         for (let i = 0; i < q.count; i++) {
@@ -212,6 +323,7 @@
         }
         g.computeVertexNormals();
         const dm = new T.MeshStandardMaterial({
+          name: matName,
           map: mapTex,
           transparent: true,
           roughness: 0.55,
@@ -220,82 +332,114 @@
         });
         disposables.push(dm);
         const m = new T.Mesh(g, dm);
+        m.name = meshName;
         p.add(m);
         return m;
       }
 
       // ====================================================================
-      // ROOT RIG (R6 + R15 ARTICULATED JOINTS)
+      // ROOT RIG (R6 + R15 ARTICULATED JOINTS — Blender-Ready Named Hierarchy!)
       // ====================================================================
       const rig = grp(root, 0, 0, 0);
+      rig.name = 'Rig_Root';
       const bodyBounce = grp(rig, 0, 0, 0);
+      bodyBounce.name = 'Body_Bounce';
 
-      // ---- LEGS (Hip -> UpperLeg -> KneePivot -> LowerLeg -> Footwear) ----
+      // ---- PELVIS & LEGS (Chibi Tinggi ~4.0 Kepala — tetap berisi & imut, kaki lebih jenjang!) ----
+      const hipYBase = 2.56;
+      const pelvisBlock = box(bodyBounce, 1.82, 0.36, 1.04, 0.12, 'pants', 0, hipYBase + 0.04, 0, true, true);
+      pelvisBlock.name = 'Pelvis';
+
       const legs = [];
       const knees = [];
+      const footAnchors = [];
       const legVisuals = {
         upperLong: [], lowerLong: [], cargoPockets: [],
+        rippedPatches: [], upperKulot: [], lowerKulot: [],
         upperShort: [], lowerShort: [],
         upperTrack: [], lowerTrack: [],
         lowerRok: [], lowerSarung: [],
         shoes: { sneakers: [], boots: [], pantofel: [], sandal: [], rollerblades: [], telanjang: [] }
       };
 
-      [-0.53, 0.53].forEach((lx, idx) => {
+      [-0.48, 0.48].forEach((lx, idx) => {
         const side = idx === 0 ? -1 : 1;
-        const hip = grp(bodyBounce, lx, 2.14, 0);
+        const hip = grp(bodyBounce, lx, hipYBase, 0);
+        hip.name = idx === 0 ? 'Leg_L' : 'Leg_R';
         legs.push(hip);
 
-        // Upper thigh (0 .. -0.92)
+        // Upper thigh (0.04 .. -1.14)
         const uLong = grp(hip, 0, 0, 0);
-        box(uLong, 0.96, 1.02, 0.98, 0.14, 'pants', 0, -0.46, 0, true, true);
+        box(uLong, 0.86, 1.18, 0.90, 0.13, 'pants', 0, -0.55, 0, true, true);
         legVisuals.upperLong.push(uLong);
 
         const uTrack = grp(hip, 0, 0, 0);
-        box(uTrack, 0.06, 0.96, 0.12, 0.02, 'white', side * 0.49, -0.46, 0.08, false);
-        box(uTrack, 0.06, 0.96, 0.12, 0.02, 'white', side * 0.49, -0.46, -0.08, false);
+        box(uTrack, 0.055, 1.10, 0.11, 0.02, 'white', side * 0.44, -0.54, 0.08, false);
+        box(uTrack, 0.055, 1.10, 0.11, 0.02, 'white', side * 0.44, -0.54, -0.08, false);
         legVisuals.upperTrack.push(uTrack);
 
         const cPock = grp(hip, 0, 0, 0);
-        box(cPock, 0.18, 0.50, 0.48, 0.06, 'pants', side * 0.50, -0.64, 0.02, false);
-        box(cPock, 0.21, 0.14, 0.52, 0.04, 'trim', side * 0.50, -0.41, 0.02, false);
+        box(cPock, 0.17, 0.50, 0.46, 0.06, 'pants', side * 0.45, -0.68, 0.02, false);
+        box(cPock, 0.20, 0.14, 0.50, 0.04, 'trim', side * 0.45, -0.45, 0.02, false);
         legVisuals.cargoPockets.push(cPock);
 
         const uShort = grp(hip, 0, 0, 0);
-        box(uShort, 1.01, 0.96, 1.03, 0.14, 'pants', 0, -0.44, 0, true, true);
-        box(uShort, 1.04, 0.11, 1.06, 0.05, 'trim', 0, -0.89, 0, false);
+        box(uShort, 0.90, 1.10, 0.94, 0.13, 'pants', 0, -0.50, 0, true, true);
+        box(uShort, 0.93, 0.11, 0.97, 0.05, 'trim', 0, -1.02, 0, false);
         legVisuals.upperShort.push(uShort);
 
-        // Knee Pivot at y = -0.92
-        const knee = grp(hip, 0, -0.92, 0);
+        // Jeans Sobek (ripped knee skin cutouts + frayed white threads!)
+        const rPatch = grp(hip, 0, 0, 0);
+        box(rPatch, 0.56, 0.24, 0.10, 0.03, 'skin', 0, -0.94, 0.42, false);
+        box(rPatch, 0.60, 0.04, 0.11, 0.01, 'white', 0, -0.83, 0.43, false);
+        box(rPatch, 0.60, 0.04, 0.11, 0.01, 'white', 0, -1.05, 0.43, false);
+        box(rPatch, 0.54, 0.025, 0.11, 0.008, 'white', 0, -0.94, 0.44, false);
+        legVisuals.rippedPatches.push(rPatch);
+
+        // Kulot / Baggy wide-leg upper trouser
+        const uKul = grp(hip, 0, 0, 0);
+        box(uKul, 1.02, 1.20, 1.06, 0.14, 'pants', 0, -0.56, 0, true, true);
+        legVisuals.upperKulot.push(uKul);
+
+        // Knee Pivot at y = -1.08
+        const knee = grp(hip, 0, -1.08, 0);
+        knee.name = idx === 0 ? 'Knee_L' : 'Knee_R';
         knees.push(knee);
 
         // Lower leg — long pants
         const lLong = grp(knee, 0, 0, 0);
-        box(lLong, 0.95, 0.92, 0.97, 0.13, 'pants', 0, -0.42, 0, true, true);
-        box(lLong, 1.00, 0.19, 1.02, 0.065, 'pants', 0, -0.74, 0, true);
+        box(lLong, 0.83, 1.14, 0.87, 0.13, 'pants', 0, -0.53, 0, true, true);
+        box(lLong, 0.89, 0.18, 0.93, 0.06, 'pants', 0, -1.02, 0, true);
         legVisuals.lowerLong.push(lLong);
 
         const lTrack = grp(knee, 0, 0, 0);
-        box(lTrack, 0.06, 0.84, 0.12, 0.02, 'white', side * 0.49, -0.40, 0.08, false);
-        box(lTrack, 0.06, 0.84, 0.12, 0.02, 'white', side * 0.49, -0.40, -0.08, false);
+        box(lTrack, 0.055, 1.04, 0.11, 0.02, 'white', side * 0.43, -0.50, 0.08, false);
+        box(lTrack, 0.055, 1.04, 0.11, 0.02, 'white', side * 0.43, -0.50, -0.08, false);
         legVisuals.lowerTrack.push(lTrack);
 
         // Lower leg — shorts / rok (exposed calf + tall striped sock)
         const lShort = grp(knee, 0, 0, 0);
-        box(lShort, 0.84, 0.50, 0.86, 0.11, 'skin', 0, -0.22, 0, true, true);
-        box(lShort, 0.90, 0.48, 0.92, 0.10, 'socks', 0, -0.60, 0, true, true);
-        box(lShort, 0.93, 0.055, 0.95, 0.02, 'shoeStripe', 0, -0.44, 0, false);
-        box(lShort, 0.93, 0.055, 0.95, 0.02, 'shoeStripe', 0, -0.53, 0, false);
+        box(lShort, 0.76, 0.56, 0.78, 0.11, 'skin', 0, -0.24, 0, true, true);
+        box(lShort, 0.81, 0.62, 0.83, 0.11, 'socks', 0, -0.80, 0, true, true);
+        box(lShort, 0.84, 0.055, 0.86, 0.02, 'shoeStripe', 0, -0.58, 0, false);
+        box(lShort, 0.84, 0.055, 0.86, 0.02, 'shoeStripe', 0, -0.68, 0, false);
         legVisuals.lowerShort.push(lShort);
 
         // Lower leg — bare lower calf for sarung
         const lSarung = grp(knee, 0, 0, 0);
-        box(lSarung, 0.84, 0.82, 0.86, 0.11, 'skin', 0, -0.42, 0, true);
+        box(lSarung, 0.76, 1.02, 0.78, 0.11, 'skin', 0, -0.50, 0, true);
         legVisuals.lowerSarung.push(lSarung);
 
-        // ---- 6 Footwear Styles (anchored at y = -0.94 below knee -> world y = 0.00!) ----
-        const footAnchor = grp(knee, 0, -0.94, 0);
+        // Lower leg — Kulot / Baggy wide flared cuff
+        const lKul = grp(knee, 0, 0, 0);
+        box(lKul, 1.06, 1.16, 1.10, 0.13, 'pants', 0, -0.54, 0, true, true);
+        legVisuals.lowerKulot.push(lKul);
+
+        // ---- 6 Footwear Styles (anchored at y = -1.24, scaled 0.91 -> sole bottom strictly y = 0.00!) ----
+        const footAnchor = grp(knee, 0, -1.24, 0);
+        footAnchor.name = idx === 0 ? 'Foot_L' : 'Foot_R';
+        footAnchor.scale.set(0.91, 0.92, 0.94);
+        footAnchors.push(footAnchor);
 
         // 1. Sneakers
         const sSneak = grp(footAnchor, 0, 0, 0);
@@ -344,26 +488,30 @@
         legVisuals.shoes.telanjang.push(sBare);
       });
 
-      // Skirt (Rok Lipit) & Sarung waist wraps (wide enough for clean R15 walk stride!)
-      const skirtGroup = grp(bodyBounce, 0, 2.02, 0);
-      const skirtMesh = add(skirtGroup, new T.CylinderGeometry(1.06, 1.54, 1.08, cylSeg), 'pants', 0, -0.44, 0, true, true);
-      skirtMesh.scale.set(1.05, 1, 0.88);
-      const skirtBand = add(skirtGroup, new T.CylinderGeometry(1.08, 1.09, 0.16, cylSeg), 'trim', 0, 0.06, 0, false);
+      // Skirt (Rok Lipit) & Sarung waist wraps (calibrated to Chibi Tinggi legs!)
+      const skirtGroup = grp(bodyBounce, 0, hipYBase - 0.08, 0);
+      skirtGroup.name = 'Skirt_Group';
+      const skirtMesh = add(skirtGroup, new T.CylinderGeometry(0.96, 1.44, 1.24, cylSeg), 'pants', 0, -0.48, 0, true, true);
+      skirtMesh.scale.set(1.05, 1, 0.86);
+      const skirtBand = add(skirtGroup, new T.CylinderGeometry(0.98, 1.00, 0.16, cylSeg), 'trim', 0, 0.06, 0, false);
       skirtBand.scale.set(1.05, 1, 0.78);
 
-      const sarungGroup = grp(bodyBounce, 0, 2.06, 0);
-      box(sarungGroup, 2.16, 1.56, 1.24, 0.18, 'pants', 0, -0.78, 0, true, true);
-      box(sarungGroup, 2.20, 0.24, 1.28, 0.08, 'trim', 0, -1.42, 0, false);
-      box(sarungGroup, 2.20, 0.16, 1.28, 0.06, 'white', 0, -0.04, 0, false);
+      const sarungGroup = grp(bodyBounce, 0, hipYBase - 0.04, 0);
+      sarungGroup.name = 'Sarung_Group';
+      box(sarungGroup, 1.94, 1.88, 1.14, 0.16, 'pants', 0, -0.92, 0, true, true);
+      box(sarungGroup, 1.98, 0.24, 1.18, 0.08, 'trim', 0, -1.72, 0, false);
+      box(sarungGroup, 1.98, 0.16, 1.18, 0.06, 'white', 0, -0.04, 0, false);
 
       // ====================================================================
-      // TORSO PIVOT (waist y = 2.14, center y = +0.96 -> 3.10)
+      // TORSO PIVOT (waist y = 2.64, center y = +1.00 -> world y = 3.64)
       // ====================================================================
-      const torsoPivot = grp(bodyBounce, 0, 2.14, 0);
-      const torso = grp(torsoPivot, 0, 0.96, 0);
-      const flare = (y) => 1 + 0.08 * (0.5 - y / 2.1);
+      const torsoPivot = grp(bodyBounce, 0, hipYBase + 0.08, 0);
+      torsoPivot.name = 'Torso_Pivot';
+      const torso = grp(torsoPivot, 0, 1.00, 0);
+      torso.name = 'Torso';
+      const flare = (y) => 1 + 0.045 * (0.5 - y / 2.02);
 
-      const tg = rbox(2.18, 2.10, 1.22, 0.22, Math.max(bSeg, 3));
+      const tg = rbox(1.94, 2.02, 1.10, 0.20, Math.max(bSeg, 3));
       const tp = tg.attributes.position;
       for (let i = 0; i < tp.count; i++) {
         const k = flare(tp.getY(i));
@@ -371,15 +519,20 @@
         tp.setZ(i, tp.getZ(i) * k);
       }
       tg.computeVertexNormals();
-      add(torso, tg, 'shirtBody', 0, 0, 0, true, true);
+      const torsoMesh = add(torso, tg, 'shirtBody', 0, 0, 0, true, true);
+      torsoMesh.name = 'Torso_Mesh';
 
-      box(torso, 2.30, 0.14, 1.30, 0.065, 'trim', 0, -0.97, 0, true);
-      const collar = add(torso, new T.TorusGeometry(0.45, 0.085, 10, cylSeg), 'trim', 0, 1.05, 0, false);
+      box(torso, 2.04, 0.13, 1.16, 0.06, 'trim', 0, -0.94, 0, true);
+      const collar = add(torso, new T.TorusGeometry(0.41, 0.078, 10, cylSeg), 'trim', 0, 1.01, 0, false);
       collar.rotation.x = Math.PI / 2;
-      add(torso, new T.CylinderGeometry(0.40, 0.40, 0.36, cylSeg), 'skin', 0, 1.10, 0, true);
+      add(torso, new T.CylinderGeometry(0.36, 0.36, 0.34, cylSeg), 'skin', 0, 1.08, 0, true);
+
+      // Proportional clothing fit container (matches 1.94×2.02×1.10 vs 2.18×2.10×1.22 cleanly!)
+      const torsoFit = grp(torso, 0, 0, 0);
+      torsoFit.scale.set(0.89, 0.96, 0.90);
 
       // Overall straps & bib (when bottomStyle === 'overall')
-      const overallBib = grp(torso, 0, 0, 0);
+      const overallBib = grp(torsoFit, 0, 0, 0);
       box(overallBib, 1.48, 0.98, 0.12, 0.05, 'pants', 0, -0.34, 0.65, false);
       [-0.58, 0.58].forEach((sx) => {
         box(overallBib, 0.24, 1.16, 0.10, 0.04, 'pants', sx, 0.48, 0.64, false);
@@ -388,12 +541,12 @@
       });
 
       // Belt
-      const beltGroup = grp(torso, 0, -0.94, 0);
+      const beltGroup = grp(torsoFit, 0, -0.94, 0);
       box(beltGroup, 2.36, 0.22, 1.36, 0.06, 'dark', 0, 0, 0, false);
       box(beltGroup, 0.38, 0.28, 0.12, 0.04, 'gold', 0, 0, 0.69, false);
 
       // Hoodie Extras
-      const hoodieGroup = grp(torso, 0, 0, 0);
+      const hoodieGroup = grp(torsoFit, 0, 0, 0);
       box(hoodieGroup, 1.48, 0.68, 0.56, 0.24, 'shirt', 0, 0.80, -0.64, false);
       box(hoodieGroup, 1.16, 0.42, 0.28, 0.12, 'trim', 0, 0.86, -0.78, false);
       box(hoodieGroup, 1.38, 0.56, 0.22, 0.10, 'trim', 0, -0.58, 0.61, false);
@@ -404,7 +557,7 @@
       });
 
       // Varsity Extras
-      const varsityGroup = grp(torso, 0, 0, 0);
+      const varsityGroup = grp(torsoFit, 0, 0, 0);
       box(varsityGroup, 0.20, 2.02, 0.08, 0.03, 'trim', 0, 0.02, 0.62, false);
       for (let i = 0; i < 5; i++) {
         add(varsityGroup, new T.CylinderGeometry(0.052, 0.052, 0.05, 10), 'white', 0, 0.72 - i * 0.36, 0.67, false).rotation.x = Math.PI / 2;
@@ -415,7 +568,7 @@
       const outerGroups = {};
 
       function makeOpenJacket(height, yOff, hasLapels, hasZip, hasPocket, hasReflective) {
-        const g = grp(torso, 0, 0, 0);
+        const g = grp(torsoFit, 0, 0, 0);
         // Back panel
         box(g, 2.32, height, 0.22, 0.09, 'outer', 0, yOff, -0.60, false, true);
         // Left & Right side + open front panels
@@ -447,7 +600,7 @@
       outerGroups.kardigan = makeOpenJacket(2.26, -0.08, false, false, true, false);
 
       // Barista/Chef Apron
-      const gApron = grp(torso, 0, 0, 0);
+      const gApron = grp(torsoFit, 0, 0, 0);
       box(gApron, 1.56, 2.02, 0.12, 0.05, 'outer', 0, -0.30, 0.67, false, true);
       box(gApron, 0.86, 0.48, 0.10, 0.04, 'trim', 0, -0.62, 0.73, false);
       const aNeck = add(gApron, new T.TorusGeometry(0.48, 0.05, 8, 22), 'outer', 0, 1.02, 0.05, false);
@@ -455,19 +608,19 @@
       box(gApron, 2.34, 0.14, 1.36, 0.04, 'outer', 0, -0.42, 0, false);
       outerGroups.apron = gApron;
 
-      // Front & Back Decals
-      const frontDecal = makeDecal(torso, frontTex, 1.36, 1.36, (x, y) => [x, y - 0.02, 0.625 * flare(y)], 18);
-      const backDecal = makeDecal(torso, backTex, 1.48, 1.48, (x, y) => [-x, y + 0.02, -0.625 * flare(y)], 18);
+      // Front & Back Decals (projected onto 1.94×2.02×1.10 Chibi Tinggi torso!)
+      const frontDecal = makeDecal(torso, frontTex, 1.24, 1.24, (x, y) => [x, y - 0.02, 0.564 * flare(y)], 18, 'Front_Decal', 'Mat_DecalFront');
+      const backDecal = makeDecal(torso, backTex, 1.34, 1.34, (x, y) => [-x, y + 0.02, -0.564 * flare(y)], 18, 'Back_Decal', 'Mat_DecalBack');
 
       // ---- Neck Accessories (6) ----
       const neckGroups = {};
       // Dasi
-      const gTie = grp(torso, 0, 0.94, 0.64);
+      const gTie = grp(torsoFit, 0, 0.94, 0.64);
       box(gTie, 0.24, 0.22, 0.12, 0.04, 'neck', 0, 0, 0.02, false);
       box(gTie, 0.22, 1.12, 0.09, 0.03, 'neck', 0, -0.62, 0.03, false);
       neckGroups.dasi = gTie;
       // Dasi Kupu-kupu
-      const gBow = grp(torso, 0, 0.96, 0.65);
+      const gBow = grp(torsoFit, 0, 0.96, 0.65);
       box(gBow, 0.16, 0.16, 0.12, 0.04, 'neck', 0, 0, 0.02, false);
       [-1, 1].forEach((s) => {
         const w = add(gBow, new T.ConeGeometry(0.18, 0.34, 4), 'neck', s * 0.22, 0, 0.02, false);
@@ -475,18 +628,18 @@
       });
       neckGroups.dasi_kupu = gBow;
       // Syal
-      const gScarf = grp(torso, 0, 1.02, 0);
+      const gScarf = grp(torsoFit, 0, 1.02, 0);
       add(gScarf, new T.TorusGeometry(0.62, 0.22, 10, 24), 'neck', 0, 0, 0, false).rotation.x = Math.PI / 2;
       box(gScarf, 0.38, 1.06, 0.16, 0.06, 'neck', 0.34, -0.58, 0.66, false).rotation.z = 0.08;
       neckGroups.syal = gScarf;
       // Kalung
-      const gChain = grp(torso, 0, 0.94, 0.02);
+      const gChain = grp(torsoFit, 0, 0.94, 0.02);
       const ch = add(gChain, new T.TorusGeometry(0.56, 0.045, 8, 26), 'gold', 0, -0.06, 0.12, false);
       ch.rotation.x = Math.PI / 2 + 0.35;
       add(gChain, new T.OctahedronGeometry(0.16, 0), 'neck', 0, -0.26, 0.68, false);
       neckGroups.kalung = gChain;
       // Lanyard ID Card
-      const gLan = grp(torso, 0, 0.94, 0.65);
+      const gLan = grp(torsoFit, 0, 0.94, 0.65);
       [-0.24, 0.24].forEach((lx) => {
         box(gLan, 0.08, 0.72, 0.05, 0.01, 'neck', lx * 0.65, -0.28, 0.01, false).rotation.z = lx > 0 ? -0.32 : 0.32;
       });
@@ -494,7 +647,7 @@
       box(gLan, 0.30, 0.14, 0.07, 0.01, 'neck', 0, -0.66, 0.03, false);
       neckGroups.lanyard = gLan;
       // Stetoskop
-      const gSteth = grp(torso, 0, 0.98, 0);
+      const gSteth = grp(torsoFit, 0, 0.98, 0);
       const stArc = add(gSteth, new T.TorusGeometry(0.56, 0.065, 8, 24, Math.PI * 1.4), 'neck', 0, 0.02, -0.02, false);
       stArc.rotation.x = Math.PI / 2;
       stArc.rotation.z = Math.PI * 0.8;
@@ -502,6 +655,23 @@
       box(gSteth, 0.09, 0.72, 0.09, 0.04, 'neck', 0.44, -0.36, 0.64, false);
       add(gSteth, new T.CylinderGeometry(0.14, 0.14, 0.08, 14), 'metal', -0.44, -0.86, 0.68, false).rotation.x = Math.PI / 2;
       neckGroups.stetoskop = gSteth;
+      // Bandana Leher
+      const gBand = grp(torsoFit, 0, 0.98, 0);
+      add(gBand, new T.TorusGeometry(0.56, 0.14, 8, 24), 'neck', 0, 0.02, 0, false).rotation.x = Math.PI / 2;
+      const tri = add(gBand, new T.ConeGeometry(0.46, 0.66, 3), 'neck', 0, -0.34, 0.65, false);
+      tri.rotation.x = Math.PI;
+      tri.scale.set(1.15, 1, 0.25);
+      neckGroups.bandana = gBand;
+      // Kamera Leher (hanging DSLR!)
+      const gCamNeck = grp(torsoFit, 0, 0.94, 0.65);
+      [-0.28, 0.28].forEach((lx) => {
+        box(gCamNeck, 0.07, 0.76, 0.04, 0.01, 'neck', lx * 0.72, -0.30, 0.01, false).rotation.z = lx > 0 ? -0.26 : 0.26;
+      });
+      box(gCamNeck, 0.64, 0.42, 0.28, 0.06, 'dark', 0, -0.78, 0.10, false);
+      box(gCamNeck, 0.24, 0.12, 0.20, 0.03, 'dark', 0, -0.54, 0.10, false);
+      add(gCamNeck, new T.CylinderGeometry(0.16, 0.17, 0.22, 14), 'metal', 0, -0.78, 0.30, false).rotation.x = Math.PI / 2;
+      add(gCamNeck, new T.CylinderGeometry(0.11, 0.11, 0.04, 12), specMats.darkLens, 0, -0.78, 0.41, false).rotation.x = Math.PI / 2;
+      neckGroups.kamera_kalung = gCamNeck;
 
       // ====================================================================
       // ARMS (Shoulder -> UpperArm -> ElbowPivot -> Forearm -> Hand & Dual Props)
@@ -564,25 +734,27 @@
         add(gBoba, new T.CylinderGeometry(0.048, 0.048, 0.85, 10), 'propMain', 0.03, 0.56, 0, false).rotation.z = -0.14;
         map.boba = gBoba;
 
-        // 5. Smartphone (glowing screen!)
+        // 5. Smartphone (glowing screen + colored case accent!)
         const gHP = grp(mount, 0, 0.06, 0.14);
         gHP.rotation.set(-0.35, 0, 0);
-        box(gHP, 0.42, 0.78, 0.07, 0.03, 'dark', 0, 0.14, 0, false);
-        box(gHP, 0.35, 0.68, 0.08, 0.02, specMats.screenGlow, 0, 0.14, 0.008, false);
+        box(gHP, 0.42, 0.78, 0.07, 0.03, 'propMain', 0, 0.14, 0, false);
+        box(gHP, 0.38, 0.74, 0.06, 0.025, 'dark', 0, 0.14, 0.01, false);
+        box(gHP, 0.35, 0.68, 0.08, 0.02, specMats.screenGlow, 0, 0.14, 0.012, false);
         map.hp = gHP;
 
-        // 6. Laptop (open!)
+        // 6. Laptop (open + colored accent lid!)
         const gLap = grp(mount, 0, -0.04, 0.38);
         box(gLap, 1.15, 0.08, 0.78, 0.03, 'metal', 0, 0, 0, false);
         const lid = grp(gLap, 0, 0.04, -0.36);
         lid.rotation.x = -0.35;
         box(lid, 1.15, 0.74, 0.06, 0.025, 'metal', 0, 0.36, 0, false);
+        box(lid, 0.36, 0.10, 0.07, 0.02, 'propMain', 0, 0.36, -0.012, false);
         box(lid, 1.04, 0.62, 0.07, 0.015, specMats.screenGlow, 0, 0.36, 0.01, false);
         map.laptop = gLap;
 
-        // 7. Buku / Clipboard
-        const gBook = grp(mount, 0, -0.02, 0.18);
-        gBook.rotation.set(0.25, 0, 0);
+        // 7. Buku / Clipboard (clear of thumb!)
+        const gBook = grp(mount, 0, -0.02, 0.26);
+        gBook.rotation.set(0.22, 0, 0);
         box(gBook, 0.72, 0.92, 0.16, 0.04, 'propMain', 0, 0.08, 0, false);
         box(gBook, 0.66, 0.86, 0.12, 0.02, 'white', 0.04, 0.08, 0, false);
         map.buku = gBook;
@@ -598,6 +770,7 @@
         // 9. Kamera Vlog
         const gCam = grp(mount, 0, 0.08, 0.24);
         box(gCam, 0.72, 0.46, 0.40, 0.07, 'dark', 0, 0.14, 0, false);
+        box(gCam, 0.74, 0.09, 0.42, 0.02, 'propMain', 0, 0.24, 0, false);
         add(gCam, new T.CylinderGeometry(0.18, 0.20, 0.28, 14), 'metal', 0, 0.14, 0.28, false).rotation.x = Math.PI / 2;
         add(gCam, new T.SphereGeometry(0.05, 8, 8), specMats.vfxRed, 0.24, 0.28, 0.21, false);
         add(gCam, new T.CylinderGeometry(0.06, 0.06, 0.36, 10), 'dark', 0, -0.22, 0, false);
@@ -614,6 +787,7 @@
         const gCase = grp(mount, 0, -0.46, 0.04);
         gCase.rotation.y = Math.PI / 2;
         box(gCase, 1.18, 0.84, 0.34, 0.08, 'dark', 0, 0, 0, false);
+        box(gCase, 1.20, 0.12, 0.36, 0.03, 'propMain', 0, 0, 0, false);
         box(gCase, 0.42, 0.12, 0.10, 0.03, 'metal', 0, 0.48, 0, false);
         box(gCase, 0.14, 0.12, 0.38, 0.02, 'gold', -0.28, 0.36, 0, false);
         box(gCase, 0.14, 0.12, 0.38, 0.02, 'gold', 0.28, 0.36, 0, false);
@@ -641,6 +815,7 @@
         const gHam = grp(mount, 0, -0.02, 0.24);
         gHam.rotation.set(Math.PI / 2 + 0.25, 0, 0);
         box(gHam, 0.13, 1.08, 0.13, 0.03, 'wood', 0, 0.44, 0, false);
+        box(gHam, 0.16, 0.32, 0.16, 0.04, 'propMain', 0, 0.06, 0, false);
         box(gHam, 0.78, 0.30, 0.28, 0.06, 'metal', 0.06, 1.00, 0, false);
         map.palu = gHam;
 
@@ -655,66 +830,76 @@
         return map;
       }
 
-      [-1.43, 1.43].forEach((ax, idx) => {
+      const handFits = [];
+      [-1.29, 1.29].forEach((ax, idx) => {
         const side = idx === 0 ? -1 : 1;
-        const shoulder = grp(torso, ax, 0.68, 0);
+        const shoulder = grp(torso, ax, 0.64, 0);
+        shoulder.name = idx === 0 ? 'Arm_L' : 'Arm_R';
         arms.push(shoulder);
 
-        // Upper arm (0 .. -0.86)
-        box(shoulder, 0.80, 1.00, 0.86, 0.17, 'sleeve', 0, -0.32, 0, true, true);
-        const sCuff = box(shoulder, 0.84, 0.15, 0.90, 0.065, 'trim', 0, -0.80, 0, true);
+        // Upper arm centered high around shoulder pivot (+0.20 above pivot -> zero gap when arm raises 130°!)
+        box(shoulder, 0.72, 1.08, 0.76, 0.15, 'sleeve', 0, -0.34, 0, true, true);
+        const sCuff = box(shoulder, 0.76, 0.14, 0.80, 0.055, 'trim', 0, -0.82, 0, true);
         shortSleeveCuffs.push(sCuff);
 
-        // Elbow pivot at y = -0.86
-        const elbow = grp(shoulder, 0, -0.86, 0);
+        // Elbow pivot at y = -0.88
+        const elbow = grp(shoulder, 0, -0.88, 0);
+        elbow.name = idx === 0 ? 'Elbow_L' : 'Elbow_R';
         elbows.push(elbow);
 
         // Long sleeve forearm extension
         const ls = grp(elbow, 0, 0, 0);
-        box(ls, 0.76, 0.82, 0.80, 0.15, 'sleeve', 0, -0.30, 0, true, true);
-        box(ls, 0.80, 0.17, 0.84, 0.065, 'trim', 0, -0.68, 0, true);
+        box(ls, 0.68, 1.02, 0.72, 0.13, 'sleeve', 0, -0.45, 0, true, true);
+        box(ls, 0.72, 0.15, 0.76, 0.055, 'trim', 0, -0.90, 0, true);
         longSleeveGroups.push(ls);
 
         // Skin forearm
-        box(elbow, 0.66, 0.84, 0.70, 0.14, 'skin', 0, -0.38, 0, true, true);
+        box(elbow, 0.62, 1.06, 0.66, 0.13, 'skin', 0, -0.48, 0, true, true);
+
+        // Wrist, Hands & Dual Props cleanly proportioned (0.92×) at full Chibi-Tinggi reach!
+        const handFit = grp(elbow, 0, -0.24, 0);
+        handFit.name = idx === 0 ? 'Hand_L' : 'Hand_R';
+        handFit.scale.setScalar(0.92);
+        handFits.push(handFit);
 
         // Wrist accessories
-        const gJam = grp(elbow, 0, -0.68, 0);
+        const gJam = grp(handFit, 0, -0.68, 0);
         box(gJam, 0.74, 0.16, 0.78, 0.05, 'wrist', 0, 0, 0, false);
         if (idx === 0) box(gJam, 0.30, 0.24, 0.10, 0.04, specMats.screenGlow, -0.26, 0, 0.38, false);
         wristVisuals.jam.push(gJam);
 
-        const gGel = grp(elbow, 0, -0.66, 0);
+        const gGel = grp(handFit, 0, -0.66, 0);
         box(gGel, 0.74, 0.12, 0.78, 0.04, 'wrist', 0, 0.06, 0, false);
         box(gGel, 0.74, 0.12, 0.78, 0.04, 'hpAccent', 0, -0.08, 0, false);
         wristVisuals.gelang.push(gGel);
 
-        const gGlove = grp(elbow, 0, -0.94, 0);
+        const gGlove = grp(handFit, 0, -0.94, 0);
         box(gGlove, 0.76, 0.50, 0.80, 0.19, 'wrist', 0, 0, 0, false);
         box(gGlove, 0.25, 0.36, 0.32, 0.10, 'wrist', -side * 0.38, 0.06, 0.14, false);
         wristVisuals.sarung_tangan.push(gGlove);
 
-        const gFingerless = grp(elbow, 0, -0.88, 0);
+        const gFingerless = grp(handFit, 0, -0.88, 0);
         box(gFingerless, 0.76, 0.32, 0.80, 0.12, 'wrist', 0, 0, 0, false);
         wristVisuals.fingerless.push(gFingerless);
 
-        const gBandage = grp(elbow, 0, -0.54, 0);
+        const gBandage = grp(handFit, 0, -0.54, 0);
         box(gBandage, 0.72, 0.46, 0.76, 0.09, 'white', 0, 0, 0, false);
+        box(gBandage, 0.74, 0.10, 0.78, 0.03, 'wrist', 0, -0.14, 0, false);
         wristVisuals.perban.push(gBandage);
 
-        // 3 Hand Shapes (y = -0.94 below elbow -> matches original -1.80)
-        const hBlocky = grp(elbow, 0, -0.94, 0);
+        // 3 Hand Shapes
+        const hBlocky = grp(handFit, 0, -0.94, 0);
         box(hBlocky, 0.72, 0.46, 0.76, 0.19, 'skin', 0, 0, 0, true, true);
         box(hBlocky, 0.22, 0.34, 0.30, 0.10, 'skin', -side * 0.38, 0.06, 0.14, true);
         handVisuals.blocky.push(hBlocky);
 
-        const hCgrip = grp(elbow, 0, -0.92, 0);
+        const hCgrip = grp(handFit, 0, -0.92, 0);
         const cg = add(hCgrip, new T.TorusGeometry(0.28, 0.12, 8, 18, Math.PI * 1.45), 'skin', 0, -0.06, 0.04, true, true);
         cg.rotation.y = Math.PI / 2;
         cg.rotation.z = -0.35;
         handVisuals.cgrip.push(hCgrip);
 
-        const hJari = grp(elbow, 0, -0.92, 0);
+        const hJari = grp(handFit, 0, -0.92, 0);
         box(hJari, 0.68, 0.36, 0.56, 0.14, 'skin', 0, 0.06, -0.04, true, true);
         [-0.20, 0, 0.20].forEach((fx) => {
           box(hJari, 0.16, 0.30, 0.18, 0.06, 'skin', fx, -0.22, 0.10, false);
@@ -723,19 +908,21 @@
         handVisuals.jari.push(hJari);
 
         // Hand Prop Mount
-        const hMount = grp(elbow, 0, -1.00, 0.28);
+        const hMount = grp(handFit, 0, -1.00, 0.28);
         propMaps[idx] = buildPropSet(hMount, idx === 0);
       });
 
       // ====================================================================
-      // BACK ACCESSORIES & TAILS (10 options)
+      // BACK ACCESSORIES & TAILS (uniform 0.91× mount flush on new back!)
       // ====================================================================
+      const backFit = grp(torso, 0, 0, 0.055);
+      backFit.scale.setScalar(0.91);
       const backGroups = {};
       let capeSpringPivot = null;
       let tailSpringPivot = null;
 
       // 1. Ransel
-      const gBag = grp(torso, 0, 0.08, -0.78);
+      const gBag = grp(backFit, 0, 0.08, -0.78);
       box(gBag, 1.50, 1.62, 0.62, 0.20, 'backMain', 0, 0, -0.16, true, true);
       box(gBag, 1.24, 0.62, 0.28, 0.12, 'backMain', 0, -0.34, -0.48, false);
       box(gBag, 1.32, 0.12, 0.30, 0.04, 'backAccent', 0, 0.05, -0.48, false);
@@ -747,8 +934,9 @@
       backGroups.ransel = gBag;
 
       // 2. Jubah (with spring pivot!)
-      const gCape = grp(torso, 0, 0.96, -0.62);
+      const gCape = grp(backFit, 0, 0.96, -0.62);
       capeSpringPivot = grp(gCape, 0, 0, 0);
+      capeSpringPivot.name = 'Spring_Cape';
       capeSpringPivot.rotation.x = 0.18;
       box(capeSpringPivot, 1.92, 2.38, 0.14, 0.06, 'backMain', 0, -1.16, -0.06, false, true);
       box(capeSpringPivot, 1.98, 0.16, 0.16, 0.05, 'backAccent', 0, -2.30, -0.06, false);
@@ -756,7 +944,7 @@
       backGroups.jubah = gCape;
 
       // 3. Sayap Mini
-      const gWings = grp(torso, 0, 0.36, -0.68);
+      const gWings = grp(backFit, 0, 0.36, -0.68);
       [-1, 1].forEach((s) => {
         const wg = grp(gWings, s * 0.26, 0, 0);
         wg.rotation.y = -s * 0.42;
@@ -769,7 +957,7 @@
       backGroups.sayap = gWings;
 
       // 4. Skateboard
-      const gSkate = grp(torso, 0, 0.05, -0.78);
+      const gSkate = grp(backFit, 0, 0.05, -0.78);
       gSkate.rotation.z = 0.58;
       box(gSkate, 0.88, 2.75, 0.12, 0.05, 'backMain', 0, 0, 0, false);
       box(gSkate, 0.64, 1.85, 0.135, 0.04, 'backAccent', 0, 0, -0.01, false);
@@ -781,7 +969,7 @@
       backGroups.skateboard = gSkate;
 
       // 5. Gitar
-      const gGuitar = grp(torso, 0.05, 0.18, -0.78);
+      const gGuitar = grp(backFit, 0.05, 0.18, -0.78);
       gGuitar.rotation.z = -0.52;
       box(gGuitar, 1.12, 1.24, 0.30, 0.24, 'backMain', 0, -0.58, 0, false, true);
       add(gGuitar, new T.CylinderGeometry(0.24, 0.24, 0.32, 14), 'dark', 0, -0.50, 0, false).rotation.x = Math.PI / 2;
@@ -790,7 +978,7 @@
       backGroups.gitar = gGuitar;
 
       // 6. Jetpack (twin thrusters + flame cones!)
-      const gJet = grp(torso, 0, 0.12, -0.82);
+      const gJet = grp(backFit, 0, 0.12, -0.82);
       box(gJet, 1.38, 1.18, 0.44, 0.14, 'backMain', 0, 0.08, 0, true, true);
       [-0.48, 0.48].forEach((jx) => {
         add(gJet, new T.CylinderGeometry(0.26, 0.28, 1.36, 14), 'metal', jx, 0.02, -0.18, true);
@@ -800,7 +988,7 @@
       backGroups.jetpack = gJet;
 
       // 7. Quiver Panah
-      const gQuiv = grp(torso, 0.15, 0.18, -0.80);
+      const gQuiv = grp(backFit, 0.15, 0.18, -0.80);
       gQuiv.rotation.z = -0.35;
       add(gQuiv, new T.CylinderGeometry(0.28, 0.22, 1.48, 12), 'backMain', 0, -0.08, 0, false);
       [-0.08, 0.06, 0.12].forEach((ax, i) => {
@@ -810,7 +998,8 @@
       backGroups.quiver = gQuiv;
 
       // 8 & 9. Tails (Cat tail & Dragon tail on spring pivot!)
-      tailSpringPivot = grp(torso, 0, -0.76, -0.62);
+      tailSpringPivot = grp(backFit, 0, -0.76, -0.62);
+      tailSpringPivot.name = 'Spring_Tail';
       const gCatTail = grp(tailSpringPivot, 0, 0, 0);
       lock(gCatTail, [0, 0, 0], [0, -0.18, -0.95], [0, 0.72, -1.25], 0.15, 'backMain');
       lock(gCatTail, [0, 0.42, -1.18], [0, 0.88, -1.26], [0, 1.05, -1.02], 0.13, 'backAccent');
@@ -823,11 +1012,29 @@
       [-0.32, -0.78, -1.22].forEach((tz) => add(gDragTail, new T.ConeGeometry(0.11, 0.26, 4), 'backAccent', 0, 0.24, tz, false));
       backGroups.ekor_naga = gDragTail;
 
+      // 10. Perisai Punggung (Heroic Shield!)
+      const gShield = grp(backFit, 0, 0.06, -0.74);
+      gShield.rotation.z = -0.14;
+      box(gShield, 1.54, 1.78, 0.14, 0.12, 'backAccent', 0, 0, -0.04, false, true);
+      box(gShield, 1.32, 1.54, 0.16, 0.10, 'backMain', 0, 0, -0.06, false);
+      add(gShield, new T.OctahedronGeometry(0.28, 0), 'gold', 0, 0.08, -0.18, false);
+      backGroups.perisai = gShield;
+
+      // 11. Ekor Rubah (Fluffy Multi-Volume Fox Tail!)
+      const gFoxTail = grp(tailSpringPivot, 0, 0, 0);
+      add(gFoxTail, new T.SphereGeometry(0.36, 12, 10), 'backMain', 0, -0.04, -0.34, false);
+      add(gFoxTail, new T.SphereGeometry(0.46, 12, 10), 'backMain', 0, 0.16, -0.78, false);
+      add(gFoxTail, new T.SphereGeometry(0.40, 12, 10), 'backAccent', 0, 0.44, -1.14, false);
+      add(gFoxTail, new T.ConeGeometry(0.32, 0.52, 10), 'backAccent', 0, 0.72, -1.36, false).rotation.x = -0.6;
+      backGroups.ekor_rubah = gFoxTail;
+
       // ====================================================================
-      // HEAD PIVOT (neck y = 1.88 inside torso -> world y = 4.98)
+      // HEAD PIVOT (neck y = 1.82 inside torso -> world y = 5.46, ~4.0 Kepala!)
       // ====================================================================
-      const headPivot = grp(torso, 0, 1.88, 0);
+      const headPivot = grp(torso, 0, 1.82, 0);
+      headPivot.name = 'Head_Pivot';
       const head = grp(headPivot, 0, 0, 0);
+      head.name = 'Head';
       const W = 1.74, H = 1.58, D = 1.58, R = 0.36;
 
       // 4 Head Shapes
@@ -837,13 +1044,17 @@
         kotak: box(head, W, H, D, 0.08, 'skin', 0, 0, 0, true, true, 2),
         chibi: box(head, W * 1.12, H * 1.04, D * 1.04, 0.52, 'skin', 0, 0, 0, true, true, Math.max(bSeg, 3))
       };
+      headShapes.blocky.name = 'Head_Blocky';
+      headShapes.silinder.name = 'Head_Silinder';
+      headShapes.kotak.name = 'Head_Voxel';
+      headShapes.chibi.name = 'Head_Chibi';
 
       // Curved front face decal
       const faceDecal = makeDecal(head, faceTex, 1.56, 1.48, (x, y) => {
         const dx = Math.max(Math.abs(x) - (W / 2 - R), 0);
         const dy = Math.max(Math.abs(y) - (H / 2 - R), 0);
         return [x, y, D / 2 - R + Math.sqrt(Math.max(R * R - dx * dx - dy * dy, 0)) + 0.015];
-      }, 22);
+      }, 22, 'Face_Decal', 'Mat_Face');
 
       // ---- 6 Ear Styles ----
       const earGroups = {};
@@ -889,6 +1100,7 @@
 
       // ---- Hair Base + 15 Hairstyles ----
       const hairRoot = grp(head, 0, 0, 0);
+      hairRoot.name = 'Hair_Root';
       const hairBaseCap = grp(hairRoot, 0, 0, 0);
       box(hairBaseCap, 1.86, 0.56, 1.74, 0.26, 'hair', 0, 0.63, -0.03, true, true);
       const hairBackBox = box(hairBaseCap, 1.86, 1.30, 0.76, 0.32, 'hair', 0, 0.12, -0.54, true);
@@ -1053,9 +1265,17 @@
       // 15. Botak (empty, hides hairBaseCap!)
       hairStyles.botak = grp(hairRoot, 0, 0, 0);
 
-      // ---- 3 Hijab Styles (bergo, pashmina, syari) — open-front frame so face stays 100% clear! ----
+      // ---- 3 Hijab Styles (bergo, pashmina, syari) ----
+      // Split into Head Hood (on `head`, turns/nods naturally) + Sleek Thin Chest/Shoulder Drape (on `torsoFit`)
+      // Bergo & Pashmina auto-tuck neatly inside open outer jackets (Flanel/Blazer/Kardigan/etc.) for a natural, slim silhouette!
       const hijabGroups = {};
-      function buildHijab(drapeHeight, drapeWidth, hasWrap) {
+      const hijabDrapeRoot = grp(torsoFit, 0, 1.04, 0);
+      hijabDrapeRoot.name = 'Hijab_Drape';
+      const hijabDrapeNormal = {};
+      const hijabDrapeTucked = {};
+
+      function buildHijab(key, frontH, backH, drapeWidth, hasWrap, allowTuck) {
+        // 1) Head Hood (open-front frame so face, mouth & chin stay 100% clear)
         const g = grp(head, 0, 0, 0);
         // Back & rear-head shell (strictly behind face z <= +0.34)
         box(g, 1.98, 1.80, 1.30, 0.38, 'hijab', 0, 0.08, -0.31, true, true);
@@ -1067,18 +1287,49 @@
         [-1, 1].forEach((s) => {
           box(g, 0.28, 1.72, 1.54, 0.13, 'hijab', s * 0.90, 0.04, 0.05, true, true);
         });
-        // Under-chin wrap (y <= -0.70 — clears mouth & frames jawline)
-        box(g, 1.84, 0.32, 1.38, 0.14, 'hijab', 0, -0.86, 0.07, true);
-        // Neck & chest drape
-        box(g, drapeWidth, drapeHeight, 1.50, 0.24, 'hijab', 0, -0.90 - drapeHeight * 0.42, 0.02, true, true);
+        // Slim under-chin wrap (snug under jawline, never bulges over mouth!)
+        box(g, 1.76, 0.22, 1.24, 0.10, 'hijab', 0, -0.82, 0.04, true);
+        hijabGroups[key] = g;
+
+        // 2A) Normal Sleek Thin-Shell Drape (over plain shirt / uniform / apron)
+        const dn = grp(hijabDrapeRoot, 0, 0, 0);
+        // Slim neck sleeve matching real neck width (strictly behind chin!)
+        add(dn, new T.CylinderGeometry(0.46, 0.52, 0.34, cylSeg), 'hijab', 0, 0.02, 0.0, false);
+        // Smooth shoulder cap hugging top of torso
+        box(dn, drapeWidth, 0.22, 1.32, 0.09, 'hijab', 0, -0.07, 0.01, true, true);
+        // Thin front fabric drape (just proud of shirt front, zero bulky brick!)
+        box(dn, drapeWidth - 0.10, frontH, 0.13, 0.06, 'hijab', 0, -frontH * 0.5 - 0.02, 0.625, true, true);
+        // Thin back fabric drape
+        box(dn, drapeWidth - 0.10, backH, 0.12, 0.055, 'hijab', 0, -backH * 0.5 - 0.02, -0.615, true, true);
+        // Slim side-shoulder skirts connecting front & back seamlessly
+        const sideH = Math.min(frontH, backH) * 0.72;
+        [-1, 1].forEach((s) => {
+          box(dn, 0.14, sideH, 1.26, 0.06, 'hijab', s * (drapeWidth * 0.5 - 0.09), -sideH * 0.5 - 0.05, 0.01, false);
+        });
         if (hasWrap) {
-          box(g, 0.40, 1.18, 0.16, 0.07, 'hijab', 0.56, -1.26, 0.77, false).rotation.z = -0.14;
+          // Flat folded pashmina sash draping neatly down front-right
+          box(dn, 0.34, 1.04, 0.09, 0.04, 'hijab', 0.50, -0.52, 0.70, false).rotation.z = -0.09;
         }
-        return g;
+        hijabDrapeNormal[key] = dn;
+
+        // 2B) Tucked-In Drape (for Bergo & Pashmina when wearing open outer jackets like Flanel/Blazer/Kardigan!)
+        if (allowTuck) {
+          const dt = grp(hijabDrapeRoot, 0, 0, 0);
+          // Slim neck wrap matching neck collar (zero chin bulge)
+          add(dt, new T.CylinderGeometry(0.46, 0.52, 0.34, cylSeg), 'hijab', 0, 0.02, 0.0, false);
+          box(dt, 1.12, 0.18, 1.20, 0.07, 'hijab', 0, -0.04, 0.0, false);
+          // Neat tucked chest bib sitting cleanly inside the jacket's center opening (x in [-0.46, +0.46], z behind jacket front!)
+          const tuckH = frontH * 0.84;
+          box(dt, 0.94, tuckH, 0.08, 0.035, 'hijab', 0, -tuckH * 0.5 - 0.02, 0.642, false);
+          if (hasWrap) {
+            box(dt, 0.24, tuckH * 1.08, 0.06, 0.025, 'hijab', 0.22, -tuckH * 0.54 - 0.02, 0.662, false).rotation.z = -0.08;
+          }
+          hijabDrapeTucked[key] = dt;
+        }
       }
-      hijabGroups.bergo = buildHijab(0.86, 1.92, false);
-      hijabGroups.pashmina = buildHijab(1.06, 2.04, true);
-      hijabGroups.syari = buildHijab(1.66, 2.28, false);
+      buildHijab('bergo', 0.72, 0.64, 2.18, false, true);
+      buildHijab('pashmina', 0.84, 0.74, 2.22, true, true);
+      buildHijab('syari', 1.54, 1.46, 2.30, false, false);
 
       // ---- 13 Headwear Options ----
       const hats = {};
@@ -1154,9 +1405,10 @@
       add(gGrad, new T.ConeGeometry(0.12, 0.26, 8), 'hatAccent', 0.98, -0.74, 0.42, false);
       hats.wisuda = gGrad;
 
-      // Topi Koki (Chef Toque)
+      // Topi Koki (Chef Toque + Accent Band)
       const gChef = grp(head, 0, 0.82, -0.02);
       add(gChef, new T.CylinderGeometry(0.92, 0.96, 0.56, 16), 'white', 0, 0.16, 0, true);
+      add(gChef, new T.CylinderGeometry(0.95, 0.97, 0.12, 16), 'hatAccent', 0, -0.05, 0, false);
       add(gChef, new T.SphereGeometry(0.76, 14, 10), 'white', 0, 0.72, 0, false, true);
       [-0.52, 0.52].forEach((cx) => add(gChef, new T.SphereGeometry(0.56, 12, 10), 'white', cx, 0.64, 0, false));
       hats.koki = gChef;
@@ -1181,6 +1433,15 @@
       add(gAstro, new T.TorusGeometry(0.96, 0.14, 10, cylSeg), 'hat', 0, -0.84, 0, false).rotation.x = Math.PI / 2;
       add(gAstro, new T.TorusGeometry(0.98, 0.05, 8, cylSeg), 'hatAccent', 0, -0.78, 0, false).rotation.x = Math.PI / 2;
       hats.astronot = gAstro;
+
+      // Baret (Stylish Tilted Artist Beret!)
+      const gBaret = grp(head, 0.08, 0.88, -0.02);
+      gBaret.rotation.z = -0.18;
+      const bDisc = add(gBaret, new T.SphereGeometry(1.18, cylSeg, 14), 'hat', 0, 0.10, 0, true, true);
+      bDisc.scale.set(1.06, 0.36, 1.06);
+      add(gBaret, new T.TorusGeometry(0.94, 0.10, 8, cylSeg), 'hatAccent', 0, -0.04, 0, false).rotation.x = Math.PI / 2;
+      add(gBaret, new T.CylinderGeometry(0.05, 0.04, 0.24, 8), 'hat', 0, 0.50, 0, false).rotation.z = 0.25;
+      hats.baret = gBaret;
 
       // ---- Headphone (Klasik + Cat-Ear Gaming!) ----
       const hpGroup = grp(head, 0, 0, 0);
@@ -1248,9 +1509,9 @@
 
       // Monocle
       const gMono = grp(head, 0.36, 0.01, 0.85);
-      add(gMono, new T.TorusGeometry(0.28, 0.042, 8, 22), 'gold', 0, 0, 0, false);
+      add(gMono, new T.TorusGeometry(0.28, 0.042, 8, 22), 'glassesFrame', 0, 0, 0, false);
       add(gMono, new T.CylinderGeometry(0.26, 0.26, 0.02, 18), specMats.glassesLens, 0, 0, -0.01, false).rotation.x = Math.PI / 2;
-      add(gMono, new T.CylinderGeometry(0.015, 0.015, 0.72, 6), 'gold', 0.24, -0.42, -0.04, false).rotation.z = 0.2;
+      add(gMono, new T.CylinderGeometry(0.015, 0.015, 0.72, 6), 'glassesFrame', 0.24, -0.42, -0.04, false).rotation.z = 0.2;
       glassesGroups.monocle = gMono;
 
       // Street Mask
@@ -1263,9 +1524,10 @@
       });
 
       // ====================================================================
-      // OVERHEAD STORYTELLING VFX (6 animated effects above head!)
+      // OVERHEAD STORYTELLING VFX (7 animated effects above head!)
       // ====================================================================
       const vfxRoot = grp(head, 0, 1.85, 0);
+      vfxRoot.name = 'VFX_Root';
       const vfxGroups = {};
 
       // 1. Idea Lightbulb 💡
@@ -1320,16 +1582,73 @@
       }
       vfxGroups.fire = vFire;
 
+      // 7. Floating Hearts VFX ❤
+      const vHati = grp(vfxRoot, 0, 0.12, 0);
+      const hearts = [];
+      [[-0.36, 0.12, 0.08, 0.92], [0.34, 0.36, -0.06, 0.78], [0.02, 0.58, 0.12, 0.65]].forEach(([hx, hy, hz, sc]) => {
+        const hg = grp(vHati, hx, hy, hz);
+        hg.scale.setScalar(sc);
+        add(hg, new T.SphereGeometry(0.16, 10, 8), specMats.vfxRed, -0.11, 0.10, 0, false);
+        add(hg, new T.SphereGeometry(0.16, 10, 8), specMats.vfxRed, 0.11, 0.10, 0, false);
+        add(hg, new T.ConeGeometry(0.25, 0.34, 4), specMats.vfxRed, 0, -0.10, 0, false).rotation.x = Math.PI;
+        hearts.push(hg);
+      });
+      vfxGroups.hati = vHati;
+
+      // ---- Mount Persistent 9 Attachment Sockets onto Joint Hierarchy ----
+      function mountSocket(key, parent, x, y, z) {
+        const sg = sockets[key];
+        if (!sg) return;
+        sg.position.set(x, y, z);
+        sg.rotation.set(0, 0, 0);
+        sg.scale.set(1, 1, 1);
+        parent.add(sg);
+      }
+      mountSocket('rightHand', handFits[1], 0, -1.00, 0.28);
+      mountSocket('leftHand', handFits[0], 0, -1.00, 0.28);
+      mountSocket('headTop', head, 0, 0.88, 0);
+      mountSocket('face', head, 0, 0.02, 0.86);
+      mountSocket('neck', torsoFit, 0, 0.96, 0.65);
+      mountSocket('chest', torso, 0, 0.08, 0.58);
+      mountSocket('back', backFit, 0, 0.10, -0.78);
+      mountSocket('waist', torsoFit, 0, -0.94, 0);
+      mountSocket('overhead', vfxRoot, 0, 0.22, 0);
+      refreshSocketGizmos();
+
+      // Update live joint handles exposed on actor.joints
+      Object.assign(joints, {
+        rig,
+        bounce: bodyBounce,
+        pelvis: pelvisBlock,
+        torso: torsoPivot,
+        torsoGroup: torso,
+        torsoMesh,
+        headPivot,
+        head,
+        leftArm: arms[0],
+        rightArm: arms[1],
+        leftElbow: elbows[0],
+        rightElbow: elbows[1],
+        leftHand: handFits[0],
+        rightHand: handFits[1],
+        leftLeg: legs[0],
+        rightLeg: legs[1],
+        leftKnee: knees[0],
+        rightKnee: knees[1],
+        leftFoot: footAnchors[0],
+        rightFoot: footAnchors[1]
+      });
+
       buildState = {
-        rig, bodyBounce, legs, knees, legVisuals, skirtGroup, sarungGroup,
-        torsoPivot, torso, overallBib, beltGroup, hoodieGroup, varsityGroup, outerGroups,
+        rig, bodyBounce, pelvisBlock, legs, knees, footAnchors, legVisuals, skirtGroup, sarungGroup,
+        torsoPivot, torso, torsoMesh, overallBib, beltGroup, hoodieGroup, varsityGroup, outerGroups,
         frontDecal, backDecal, neckGroups,
-        arms, elbows, longSleeveGroups, shortSleeveCuffs, handVisuals, wristVisuals, propMaps, flashlightSpot,
+        arms, elbows, handFits, longSleeveGroups, shortSleeveCuffs, handVisuals, wristVisuals, propMaps, flashlightSpot,
         backGroups, capeSpringPivot, tailSpringPivot,
         headPivot, head, headShapes, faceDecal, earGroups, earSpringPivots,
         hairRoot, hairBaseCap, hairBackBox, hairSideburns, hairStyles, crownTufts, hairSpringPivots, spikyCrown,
-        hijabGroups, hats, hpGroup, hpCatEars, glassesGroups, maskGroup,
-        vfxRoot, vfxGroups, fireCubes,
+        hijabGroups, hijabDrapeRoot, hijabDrapeNormal, hijabDrapeTucked, hats, hpGroup, hpCatEars, glassesGroups, maskGroup,
+        vfxRoot, vfxGroups, fireCubes, hearts,
         parts, matBindings, outlineEntries, disposables
       };
     }
@@ -1574,23 +1893,26 @@
 
       const st = buildState;
 
-      // 1. Body Morphs (Feet stay strictly grounded at y = 0!)
+      // 1. Body Morphs (Chibi Tinggi ~4.0 Kepala — Feet stay strictly grounded at y = 0!)
       const hS = cfg.heightScale || 1;
       const wS = cfg.widthScale || 1;
       const hdS = cfg.headScale || 1;
       const lL = cfg.limbLength || 1;
-      const hipY = 2.14 * lL;
+      const hipY = 2.56 * lL;
+      const baseHeadScale = 0.955;
 
       st.rig.scale.set(wS, hS, wS);
+      st.pelvisBlock.position.y = hipY + 0.04;
+      st.pelvisBlock.visible = cfg.bottomStyle !== 'rok' && cfg.bottomStyle !== 'sarung';
       st.legs.forEach((leg) => {
         leg.position.y = hipY;
         leg.scale.set(1, lL, 1);
       });
-      st.skirtGroup.position.y = hipY - 0.12;
-      st.sarungGroup.position.y = hipY - 0.08;
-      st.torsoPivot.position.y = hipY;
+      st.skirtGroup.position.y = hipY - 0.08;
+      st.sarungGroup.position.y = hipY - 0.04;
+      st.torsoPivot.position.y = hipY + 0.08;
       st.arms.forEach((arm) => arm.scale.set(1, lL, 1));
-      st.headPivot.scale.set(hdS / wS, hdS / hS, hdS / wS);
+      st.headPivot.scale.set((hdS * baseHeadScale) / wS, (hdS * baseHeadScale) / hS, (hdS * baseHeadScale) / wS);
 
       // 2. Colors
       mats.skin.color.set(cfg.skin);
@@ -1599,12 +1921,8 @@
       mats.hijab.color.set(cfg.hijabColor);
       mats.shirt.color.set(cfg.shirt);
       mats.trim.color.set(cfg.shirt).multiplyScalar(0.72);
-      const isSchool = cfg.costume === 'seragam_sd' || cfg.costume === 'seragam_smp' || cfg.costume === 'seragam_sma';
       const sleeveCol = cfg.outerLayer !== 'none' && cfg.outerLayer !== 'rompi' && cfg.outerLayer !== 'apron'
         ? cfg.outerColor
-        : isSchool ? '#f8fafc'
-        : cfg.costume === 'astronot' ? '#f1f5f9'
-        : cfg.costume === 'armor' ? '#475569'
         : cfg.topStyle === 'varsity' ? (cfg.patternColor || '#f2f0ea')
         : cfg.shirt;
       mats.sleeve.color.set(sleeveCol);
@@ -1649,7 +1967,7 @@
       st.hairSideburns.visible = cfg.hairStyle !== 'undercut' && cfg.hairStyle !== 'botak';
 
       Object.entries(st.hairStyles).forEach(([k, g]) => { g.visible = k === cfg.hairStyle; });
-      const coversCrown = ['cap_depan', 'cap_balik', 'beanie', 'helm_proyek', 'peci', 'wisuda', 'koki', 'polisi', 'jerami'].includes(cfg.hat);
+      const coversCrown = ['cap_depan', 'cap_balik', 'beanie', 'helm_proyek', 'peci', 'wisuda', 'koki', 'polisi', 'jerami', 'baret'].includes(cfg.hat);
       st.crownTufts.forEach((g) => { g.visible = !coversCrown; });
       const hasHp = cfg.hpStyle && cfg.hpStyle !== 'none' && cfg.hat !== 'helm_motor' && cfg.hat !== 'astronot';
       if (st.spikyCrown) {
@@ -1658,6 +1976,17 @@
       }
 
       Object.entries(st.hijabGroups).forEach(([k, g]) => { g.visible = k === cfg.hijab; });
+      const hasOpenJacket = cfg.outerLayer && cfg.outerLayer !== 'none' && cfg.outerLayer !== 'apron';
+      const useTuckedHijab = hasOpenJacket && (cfg.hijab === 'bergo' || cfg.hijab === 'pashmina');
+      Object.entries(st.hijabDrapeNormal).forEach(([k, g]) => {
+        g.visible = k === cfg.hijab && !useTuckedHijab;
+      });
+      Object.entries(st.hijabDrapeTucked).forEach(([k, g]) => {
+        g.visible = k === cfg.hijab && useTuckedHijab;
+      });
+      // Syar'i over an outer jacket expands subtly so thin drape wraps over jacket cleanly; tucked & normal stay 1:1 sleek!
+      const expandSyari = hasOpenJacket && cfg.hijab === 'syari';
+      st.hijabDrapeRoot.scale.set(expandSyari ? 1.07 : 1, 1, expandSyari ? 1.14 : 1);
       Object.entries(st.hats).forEach(([k, g]) => { g.visible = k === cfg.hat; });
 
       st.hpGroup.visible = hasHp;
@@ -1691,10 +2020,14 @@
       const isShort = bs === 'pendek';
       const isRok = bs === 'rok';
       const isSarung = bs === 'sarung';
-      const isLongPants = !isShort && !isRok && !isSarung;
+      const isKulot = bs === 'celana_kulot';
+      const isLongPants = !isShort && !isRok && !isSarung && !isKulot;
       st.legVisuals.upperLong.forEach((g) => { g.visible = isLongPants; });
       st.legVisuals.lowerLong.forEach((g) => { g.visible = isLongPants; });
       st.legVisuals.cargoPockets.forEach((g) => { g.visible = bs === 'cargo'; });
+      st.legVisuals.rippedPatches.forEach((g) => { g.visible = bs === 'jeans_sobek'; });
+      st.legVisuals.upperKulot.forEach((g) => { g.visible = isKulot; });
+      st.legVisuals.lowerKulot.forEach((g) => { g.visible = isKulot; });
       st.legVisuals.upperTrack.forEach((g) => { g.visible = bs === 'training'; });
       st.legVisuals.lowerTrack.forEach((g) => { g.visible = bs === 'training'; });
       st.legVisuals.upperShort.forEach((g) => { g.visible = isShort; });
@@ -1710,10 +2043,10 @@
 
       // 8. Back Accessories, Dual-Hand Props & VFX
       Object.entries(st.backGroups).forEach(([k, g]) => { g.visible = k === cfg.backAcc; });
-      // Auto-hide back print when blocked by backpack/cape/jetpack
-      const backBlocked = ['ransel', 'jubah', 'jetpack'].includes(cfg.backAcc);
+      // Auto-hide back print when blocked by backpack/cape/jetpack/shield
+      const backBlocked = ['ransel', 'jubah', 'jetpack', 'perisai'].includes(cfg.backAcc);
       st.backDecal.visible = Boolean(cfg.showBackPrint) && !backBlocked;
-      st.frontDecal.visible = cfg.outerLayer !== 'apron' && !['astronot', 'armor'].includes(cfg.costume);
+      st.frontDecal.visible = cfg.outerLayer !== 'apron' && !['astronot', 'armor'].includes(cfg.costume) && cfg.hijab !== 'syari';
 
       Object.entries(st.propMaps[0]).forEach(([k, g]) => { g.visible = k === cfg.leftProp; });
       Object.entries(st.propMaps[1]).forEach(([k, g]) => { g.visible = k === cfg.rightProp; });
@@ -1755,10 +2088,49 @@
     }
 
     // ---- Deterministic Frame Evaluator (Video Engine API!) ----
+    let poseOverrideMode = 'none'; // 'none' | 'a_pose' | 't_pose'
+
+    function applyNeutralPose(mode) {
+      const st = buildState;
+      if (!st) return;
+      const armZ = mode === 't_pose' ? Math.PI / 2 : 0.35;
+      st.bodyBounce.position.y = 0;
+      st.torsoPivot.rotation.set(0, 0, 0);
+      st.head.rotation.set(0, 0, 0);
+      st.arms[0].rotation.set(0, 0, -armZ);
+      st.arms[1].rotation.set(0, 0, armZ);
+      st.elbows[0].rotation.set(0, 0, 0);
+      st.elbows[1].rotation.set(0, 0, 0);
+      st.legs[0].rotation.set(0, 0, 0);
+      st.legs[1].rotation.set(0, 0, 0);
+      st.knees[0].rotation.set(0, 0, 0);
+      st.knees[1].rotation.set(0, 0, 0);
+      st.hairSpringPivots.forEach((p) => { p.rotation.set(0, 0, 0); });
+      st.earSpringPivots.forEach((p, idx) => { p.rotation.set(0, 0, idx === 0 ? 0.16 : -0.16); });
+      if (st.capeSpringPivot) st.capeSpringPivot.rotation.set(0.18, 0, 0);
+      if (st.tailSpringPivot) st.tailSpringPivot.rotation.set(0, 0, 0);
+    }
+
+    function setPoseOverride(mode) {
+      poseOverrideMode = (mode === 'a_pose' || mode === 't_pose') ? mode : 'none';
+      setTime(liveTime);
+    }
+
     function setTime(t) {
       liveTime = t;
       const st = buildState;
       if (!st) return;
+
+      if (poseOverrideMode !== 'none') {
+        applyNeutralPose(poseOverrideMode);
+        if (faceState.blink || faceState.lookX !== 0 || faceState.lookY !== 0 || faceDirty) {
+          faceState.blink = false;
+          faceState.lookX = 0;
+          faceState.lookY = 0;
+          refreshFace();
+        }
+        return;
+      }
 
       const base = BS.POSES[cfg.pose] || BS.POSES.dinamis;
       const a = BS.evaluateAnimation(cfg.anim, t, cfg.rigMode);
@@ -1842,10 +2214,14 @@
           fc.scale.setScalar(sc);
           fc.rotation.set(t * 2 + i, t * 1.5, 0);
         });
+        st.hearts.forEach((hg, i) => {
+          hg.position.y = 0.14 + i * 0.22 + Math.sin(t * 4.2 + i * 1.7) * 0.10;
+          hg.rotation.y = Math.sin(t * 2.4 + i) * 0.45;
+        });
       }
 
-      // Deterministic Blink + Eye Look-At Face Refresh
-      const blinkNow = Boolean(cfg.autoBlink) && cfg.eyeShape !== 'ketawa' && BS.isDeterministicBlink(t, cfg.seed || 12);
+      // Deterministic Blink + Closed eyes during 'tidur' + Eye Look-At Face Refresh
+      const blinkNow = cfg.anim === 'tidur' || (Boolean(cfg.autoBlink) && cfg.eyeShape !== 'ketawa' && BS.isDeterministicBlink(t, cfg.seed || 11));
       if (
         blinkNow !== faceState.blink ||
         Math.abs(newLookX - faceState.lookX) > 0.04 ||
@@ -1886,6 +2262,190 @@
       lookTargetWorld = worldVec3OrNull ? worldVec3OrNull.clone() : null;
     }
 
+    // ---- Attachment Socket Helpers (Three.js Runtime + Studio Custom Prop) ----
+    function attach(socketName, object3D, opts = {}) {
+      const target = sockets[socketName];
+      if (!target || !object3D) return null;
+      if (opts.replace) detach(socketName, opts.tag || undefined);
+      if (Array.isArray(opts.pos)) object3D.position.set(opts.pos[0] || 0, opts.pos[1] || 0, opts.pos[2] || 0);
+      if (Array.isArray(opts.rot)) object3D.rotation.set(opts.rot[0] || 0, opts.rot[1] || 0, opts.rot[2] || 0);
+      else if (Array.isArray(opts.rotDeg)) {
+        const d = Math.PI / 180;
+        object3D.rotation.set((opts.rotDeg[0] || 0) * d, (opts.rotDeg[1] || 0) * d, (opts.rotDeg[2] || 0) * d);
+      }
+      if (typeof opts.scale === 'number') object3D.scale.setScalar(opts.scale);
+      else if (Array.isArray(opts.scale)) object3D.scale.set(opts.scale[0] || 1, opts.scale[1] || 1, opts.scale[2] || 1);
+      object3D.userData.blockyAttached = opts.tag || 'custom';
+      target.add(object3D);
+      return object3D;
+    }
+
+    function detach(socketName, targetOrTag) {
+      const target = sockets[socketName];
+      if (!target) return 0;
+      let removed = 0;
+      const toRemove = [];
+      target.children.forEach((child) => {
+        if (child.userData && child.userData.isSocketGizmo) return;
+        if (!targetOrTag) toRemove.push(child);
+        else if (typeof targetOrTag === 'string' && child.userData && child.userData.blockyAttached === targetOrTag) toRemove.push(child);
+        else if (child === targetOrTag) toRemove.push(child);
+      });
+      toRemove.forEach((child) => {
+        target.remove(child);
+        removed++;
+      });
+      return removed;
+    }
+
+    function listAttachments() {
+      const map = {};
+      Object.entries(sockets).forEach(([k, sg]) => {
+        map[k] = sg.children.filter((c) => !(c.userData && c.userData.isSocketGizmo));
+      });
+      return map;
+    }
+
+    function setShowSockets(visible) {
+      showSocketsFlag = Boolean(visible);
+      refreshSocketGizmos();
+    }
+
+    function setHighlightSocket(socketName) {
+      if (sockets[socketName]) {
+        highlightedSocketKey = socketName;
+        refreshSocketGizmos();
+      }
+    }
+
+    // ---- Load External .GLB Socket Attachments Declared in Character JSON (`cfg.attachments`) ----
+    async function loadAttachments(list, opts = {}) {
+      const items = Array.isArray(list) ? list : (cfg.attachments || []);
+      const baseUrl = opts.baseUrl || '';
+      const loader = opts.gltfLoader || (T.GLTFLoader ? new T.GLTFLoader() : null);
+      if (!items.length || !loader) return [];
+
+      const loaded = [];
+      for (let i = 0; i < items.length; i++) {
+        const spec = items[i];
+        if (!spec || !spec.socket || !spec.glb || !sockets[spec.socket]) continue;
+        const url = /^(https?:|data:|blob:|\/)/i.test(spec.glb) ? spec.glb : (baseUrl + spec.glb);
+        try {
+          const gltf = await new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+          const model = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+          if (!model) continue;
+          const wrap = new T.Group();
+          wrap.name = `Attachment_${spec.name || spec.socket}`;
+          if (spec.normalize !== false) {
+            const box3 = new T.Box3().setFromObject(model);
+            const size = new T.Vector3();
+            const center = new T.Vector3();
+            box3.getSize(size);
+            box3.getCenter(center);
+            const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+            model.position.sub(center);
+            model.scale.multiplyScalar(1.05 / maxDim);
+          }
+          model.traverse((o) => {
+            if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+          });
+          wrap.add(model);
+          attach(spec.socket, wrap, {
+            pos: spec.pos,
+            rotDeg: spec.rotDeg,
+            scale: spec.scale,
+            tag: opts.tag || 'json-attachment'
+          });
+          loaded.push({ socket: spec.socket, object: wrap, glb: spec.glb });
+        } catch (err) {
+          if (opts.onError) opts.onError(err, spec);
+        }
+      }
+      return loaded;
+    }
+
+    // ---- Procedural Animation Clip Baker (for Blender / Three.js GLTFExporter!) ----
+    function bakeAnimationClip(animName, opts = {}) {
+      const name = animName || cfg.anim || 'idle';
+      const fps = Math.max(12, Math.min(60, opts.fps || 30));
+      const duration = opts.duration || (BS.getAnimationDuration ? BS.getAnimationDuration(name) : 2.0);
+      const steps = Math.max(2, Math.round(duration * fps));
+      const base = BS.POSES[cfg.pose] || BS.POSES.dinamis;
+      const isR15 = cfg.rigMode !== 'r6';
+      const deg = Math.PI / 180;
+
+      const times = [];
+      const posBounce = [];
+      const qTorso = [];
+      const qHead = [];
+      const qArmL = [];
+      const qArmR = [];
+      const qElbowL = [];
+      const qElbowR = [];
+      const qLegL = [];
+      const qLegR = [];
+      const qKneeL = [];
+      const qKneeR = [];
+      const qCape = [];
+      const qTail = [];
+
+      const euler = new T.Euler(0, 0, 0, 'XYZ');
+      const quat = new T.Quaternion();
+      const pushQ = (arr, x, y, z) => {
+        euler.set(x, y, z, 'XYZ');
+        quat.setFromEuler(euler);
+        arr.push(quat.x, quat.y, quat.z, quat.w);
+      };
+
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * duration;
+        times.push(t);
+        const a = BS.evaluateAnimation(name, t, cfg.rigMode);
+        const useBase = !a.override;
+
+        posBounce.push(0, (useBase ? base.rootY : 0) + a.rootY, 0);
+        pushQ(qTorso, (useBase ? base.torsoRot[0] : 0) + a.torsoX, (useBase ? base.torsoRot[1] : 0) + a.torsoY, (useBase ? base.torsoRot[2] : 0) + a.torsoZ);
+        pushQ(qHead, (useBase ? base.headRot[0] : 0) + cfg.headPitch * deg + a.headX, (useBase ? base.headRot[1] : 0) + cfg.headYaw * deg + a.headY, (useBase ? base.headRot[2] : 0) + cfg.headTilt * deg + a.headZ);
+        pushQ(qArmL, (useBase ? base.leftArm[0] : 0) + a.lArmX, (useBase ? base.leftArm[1] : 0) + a.lArmY, (useBase ? base.leftArm[2] : 0) - cfg.leftArmOffset * deg + a.lArmZ);
+        pushQ(qArmR, (useBase ? base.rightArm[0] : 0) + a.rArmX, (useBase ? base.rightArm[1] : 0) + a.rArmY, (useBase ? base.rightArm[2] : 0) + cfg.rightArmOffset * deg + a.rArmZ);
+        pushQ(qLegL, (useBase ? base.leftLeg[0] : 0) + a.lLegX, 0, (useBase ? base.leftLeg[2] : 0) + a.lLegZ);
+        pushQ(qLegR, (useBase ? base.rightLeg[0] : 0) + a.rLegX, 0, (useBase ? base.rightLeg[2] : 0) + a.rLegZ);
+        if (isR15) {
+          pushQ(qElbowL, (useBase ? base.leftElbow : 0) + a.lElbow, 0, 0);
+          pushQ(qElbowR, (useBase ? base.rightElbow : 0) + a.rElbow, 0, 0);
+          pushQ(qKneeL, (useBase ? base.leftKnee : 0) + a.lKnee, 0, 0);
+          pushQ(qKneeR, (useBase ? base.rightKnee : 0) + a.rKnee, 0, 0);
+        }
+        pushQ(qCape, 0.18 + a.springCapeX, 0, 0);
+        pushQ(qTail, 0, a.springTailY, 0);
+      }
+
+      const tracks = [
+        new T.VectorKeyframeTrack('Body_Bounce.position', times, posBounce),
+        new T.QuaternionKeyframeTrack('Torso_Pivot.quaternion', times, qTorso),
+        new T.QuaternionKeyframeTrack('Head.quaternion', times, qHead),
+        new T.QuaternionKeyframeTrack('Arm_L.quaternion', times, qArmL),
+        new T.QuaternionKeyframeTrack('Arm_R.quaternion', times, qArmR),
+        new T.QuaternionKeyframeTrack('Leg_L.quaternion', times, qLegL),
+        new T.QuaternionKeyframeTrack('Leg_R.quaternion', times, qLegR)
+      ];
+      if (isR15) {
+        tracks.push(
+          new T.QuaternionKeyframeTrack('Elbow_L.quaternion', times, qElbowL),
+          new T.QuaternionKeyframeTrack('Elbow_R.quaternion', times, qElbowR),
+          new T.QuaternionKeyframeTrack('Knee_L.quaternion', times, qKneeL),
+          new T.QuaternionKeyframeTrack('Knee_R.quaternion', times, qKneeR)
+        );
+      }
+      if (buildState && buildState.capeSpringPivot && isEffectivelyVisible(buildState.capeSpringPivot)) {
+        tracks.push(new T.QuaternionKeyframeTrack('Spring_Cape.quaternion', times, qCape));
+      }
+      if (buildState && buildState.tailSpringPivot && isEffectivelyVisible(buildState.tailSpringPivot)) {
+        tracks.push(new T.QuaternionKeyframeTrack('Spring_Tail.quaternion', times, qTail));
+      }
+      return new T.AnimationClip(name, duration, tracks);
+    }
+
     function getVerticalOffset() {
       return buildState ? buildState.bodyBounce.position.y * (cfg.heightScale || 1) : 0;
     }
@@ -1893,7 +2453,7 @@
     function getStats() {
       let tris = 0, meshes = 0;
       root.traverse((obj) => {
-        if (obj.isMesh && isEffectivelyVisible(obj)) {
+        if (obj.isMesh && !(obj.userData && obj.userData.isSocketGizmo) && isEffectivelyVisible(obj)) {
           meshes++;
           const g = obj.geometry;
           tris += g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
@@ -1904,6 +2464,8 @@
 
     function dispose() {
       if (buildState) disposeBuild(buildState);
+      gizmoAssets.geoms.forEach((g) => g.dispose());
+      Object.values(gizmoAssets.mats).forEach((m) => m.dispose());
       [torsoTex, frontTex, backTex, faceTex, signTex].forEach((tx) => tx.dispose());
       Object.values(mats).forEach((m) => m.dispose());
       Object.values(toonMats).forEach((m) => m.dispose());
@@ -1915,6 +2477,16 @@
 
     return {
       root,
+      sockets,
+      joints,
+      attach,
+      detach,
+      listAttachments,
+      loadAttachments,
+      setShowSockets,
+      setHighlightSocket,
+      setPoseOverride,
+      bakeAnimationClip,
       applyConfig,
       setTime,
       setAnimation,
