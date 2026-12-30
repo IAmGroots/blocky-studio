@@ -24,10 +24,10 @@ Use this workflow whenever the user asks to create or modify a Blocky 3D charact
    - Start from the closest built-in `--preset` (`original12`, `host_edukasi`, `hijab_siswa`, `dokter_pro`, `cyber_gamer`, `astronot_space`, `street_skater`, `bapak_proyek`) or `DEFAULT_CONFIG`.
    - Set `hpStyle: "none"`, `num: ""`, and `showBackPrint: false` unless the character should look sporty/gamer/numbered.
    - Avoid visual conflicts:
-     - When `hijab !== "none"`, keep `hat: "none"` (or only `mahkota`/`wisuda`/`baret`) and `neckAcc: "none"`.
-     - When `hat === "helm_motor"`, omit glasses/mask/headphones.
+     - When `hijab !== "none"`, keep `hat: "none"` (or only `mahkota`/`wisuda`/`baret`/`ikat_kepala`/`penyihir`) and `neckAcc: "none"` (unless `hijab === "turban"`).
+     - When `hat === "helm_motor"`, omit glasses/mask and head-mounted headphones (`hpStyle: "leher"` still works).
      - If `eyeColorR` is customized, set `heterochromia: true`; if `hairHighlight` is customized, set `hairTwoTone: true`.
-   - If the story needs an item outside the 14 built-in hand props or accessories, add an `attachments` entry pointing to a custom `.glb` on one of the 9 `actor.sockets` (`rightHand`, `leftHand`, `headTop`, `face`, `neck`, `chest`, `back`, `waist`, `overhead`).
+   - If the story needs an item outside the 17 built-in hand props or accessories, add an `attachments` entry pointing to a custom `.glb` on one of the 9 `actor.sockets` (`rightHand`, `leftHand`, `headTop`, `face`, `neck`, `chest`, `back`, `waist`, `overhead`).
 
 3. **Create, Validate, and Save to Cast:**
    ```sh

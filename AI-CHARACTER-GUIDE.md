@@ -58,8 +58,8 @@ node blocky-cli.js sync-schema
 ## Aturan Desain Karakter Berkualitas (Checklist AI)
 - **Pilih Preset Dasar Terdekat Dulu:** Gunakan `--preset` (`original12`, `host_edukasi`, `hijab_siswa`, `dokter_pro`, `cyber_gamer`, `astronot_space`, `street_skater`, `bapak_proyek`) agar palet dan proporsi langsung harmonis, lalu ubah field yang berbeda saja.
 - **Jangan Tabrakkan Aksesori:**
-  - Jika `hijab !== "none"`: biarkan `hat: "none"` (kecuali `mahkota`/`wisuda`/`baret`) dan `neckAcc: "none"`.
-  - Jika `hijab` + `outerLayer` (`blazer`/`flanel`/`jas_lab`/`kardigan`): `bergo` dan `pashmina` otomatis rapi masuk ke dalam kerah (*tucked-in*).
+  - Jika `hijab !== "none"`: biarkan `hat: "none"` (kecuali `mahkota`/`wisuda`/`baret`/`ikat_kepala`/`penyihir`) dan `neckAcc: "none"` (kecuali `hijab === "turban"` yang membiarkan leher terbuka).
+  - Jika `hijab` + `outerLayer` terbuka (`blazer`/`flanel`/`jas_lab`/`kardigan`/`puffer`/`trench`/`kimono`): `bergo`, `pashmina`, `segi_empat`, dan `sport` otomatis rapi masuk ke dalam kerah (*tucked-in*).
   - Jika `hat === "helm_motor"`: kacamata, masker, dan headphone otomatis disembunyikan.
   - Jika karakter bukan atlet/gamer: matikan headphone default dengan `hpStyle: "none"` dan kosongkan nomor jersey dengan `num: ""`, `showBackPrint: false`.
 - **Prop Custom di Luar Katalog (`attachments`):**

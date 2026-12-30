@@ -98,7 +98,10 @@
             "elf",
             "kucing",
             "kelinci",
-            "antena"
+            "antena",
+            "beruang",
+            "rubah",
+            "tanduk"
           ]
         },
         "handShape": {
@@ -129,7 +132,11 @@
             "led",
             "bintang",
             "ketawa",
-            "kedip"
+            "kedip",
+            "hati",
+            "spiral",
+            "silang",
+            "kucing"
           ]
         },
         "eyeColor": {
@@ -174,7 +181,11 @@
             "marah",
             "melet",
             "kaget_o",
-            "sedih"
+            "sedih",
+            "kucing_w",
+            "datar",
+            "geram",
+            "siul"
           ]
         },
         "viseme": {
@@ -280,13 +291,16 @@
             "vein",
             "tears",
             "pout",
-            "shine"
+            "shine",
+            "blush_lines",
+            "gloom",
+            "sparkle"
           ]
         },
         "hairStyle": {
           "type": "string",
           "default": "poni",
-          "description": "15 3D hairstyle geometries (hidden when hijab/hood_up/helm_motor is worn).",
+          "description": "24 3D hairstyle geometries (hidden when hijab/hood_up/helm_motor is worn).",
           "enum": [
             "poni",
             "pendek",
@@ -302,7 +316,16 @@
             "undercut",
             "gondrong",
             "belah_samping",
-            "botak"
+            "botak",
+            "mullet",
+            "mohawk",
+            "pompadour",
+            "koma",
+            "cepak",
+            "panjang_lurus",
+            "kuncir_samping",
+            "kepang_satu",
+            "ikal"
           ]
         },
         "hair": {
@@ -325,12 +348,16 @@
         "hijab": {
           "type": "string",
           "default": "none",
-          "description": "3D open-front hijab style (bergo & pashmina auto-tuck neatly inside open outer jackets).",
+          "description": "3D hijab / headwrap style (bergo, pashmina, segi_empat & sport auto-tuck neatly inside open outer jackets; turban leaves neck open; niqab adds lower-face veil).",
           "enum": [
             "none",
             "bergo",
             "pashmina",
-            "syari"
+            "syari",
+            "segi_empat",
+            "turban",
+            "sport",
+            "niqab"
           ]
         },
         "hijabColor": {
@@ -342,7 +369,7 @@
         "hat": {
           "type": "string",
           "default": "none",
-          "description": "Headwear / helmet style.",
+          "description": "Headwear / helmet / traditional / fantasy hat style (20 styles + none).",
           "enum": [
             "none",
             "cap_depan",
@@ -358,7 +385,13 @@
             "polisi",
             "jerami",
             "astronot",
-            "baret"
+            "baret",
+            "bucket",
+            "koboi",
+            "fedora",
+            "ikat_kepala",
+            "blangkon",
+            "penyihir"
           ]
         },
         "hatColor": {
@@ -376,18 +409,20 @@
         "topStyle": {
           "type": "string",
           "default": "kaos",
-          "description": "Base shirt cut (kaos, hoodie, varsity, lengan_panjang).",
+          "description": "Base shirt cut (kaos, hoodie, varsity, lengan_panjang, kemeja, turtleneck).",
           "enum": [
             "kaos",
             "hoodie",
             "varsity",
-            "lengan_panjang"
+            "lengan_panjang",
+            "kemeja",
+            "turtleneck"
           ]
         },
         "outerLayer": {
           "type": "string",
           "default": "none",
-          "description": "Layered outer jacket / vest / apron over base shirt.",
+          "description": "Layered outer jacket / coat / kimono / knit vest / apron over base shirt.",
           "enum": [
             "none",
             "blazer",
@@ -396,7 +431,11 @@
             "rompi",
             "jaket_kulit",
             "kardigan",
-            "apron"
+            "apron",
+            "puffer",
+            "trench",
+            "kimono",
+            "rompi_rajut"
           ]
         },
         "outerColor": {
@@ -408,7 +447,7 @@
         "costume": {
           "type": "string",
           "default": "none",
-          "description": "Themed Indonesian school uniforms, batik, koko, astronaut, or armor.",
+          "description": "Themed Indonesian school uniforms, batik, koko, astronaut, armor, polisi, koki, olahraga, or ojol jacket.",
           "enum": [
             "none",
             "seragam_sd",
@@ -417,7 +456,11 @@
             "batik",
             "koko",
             "astronot",
-            "armor"
+            "armor",
+            "polisi",
+            "koki",
+            "olahraga",
+            "ojol"
           ]
         },
         "shirt": {
@@ -436,7 +479,10 @@
             "garis_v",
             "colorblock",
             "checker",
-            "polkadot"
+            "polkadot",
+            "flanel_kotak",
+            "camo",
+            "gradasi"
           ]
         },
         "patternColor": {
@@ -484,7 +530,10 @@
             "petir",
             "hati",
             "mahkota",
-            "api"
+            "api",
+            "roket",
+            "musik",
+            "tengkorak"
           ]
         },
         "customLogo": {
@@ -515,7 +564,10 @@
             "overall",
             "sarung",
             "jeans_sobek",
-            "celana_kulot"
+            "celana_kulot",
+            "rok_panjang",
+            "chino",
+            "jogger"
           ]
         },
         "pants": {
@@ -540,7 +592,10 @@
             "pantofel",
             "sandal",
             "rollerblades",
-            "telanjang"
+            "telanjang",
+            "mary_jane",
+            "loafers",
+            "sandal_jepit"
           ]
         },
         "shoe": {
@@ -570,11 +625,17 @@
         "hpStyle": {
           "type": "string",
           "default": "klasik",
-          "description": "Over-ear headphones style.",
+          "description": "Headphones & audio style (6 on-head models: klasik, cat_ear, bunny_ear, headset_mic, retro, cyber; plus earbud & leher).",
           "enum": [
             "none",
             "klasik",
-            "cat_ear"
+            "cat_ear",
+            "bunny_ear",
+            "headset_mic",
+            "retro",
+            "cyber",
+            "earbud",
+            "leher"
           ]
         },
         "hpBody": {
@@ -599,7 +660,10 @@
             "kotak",
             "hitam",
             "visor",
-            "monocle"
+            "monocle",
+            "cat_eye",
+            "goggles",
+            "dahi"
           ]
         },
         "glassesColor": {
@@ -681,7 +745,10 @@
             "ekor_kucing",
             "ekor_naga",
             "perisai",
-            "ekor_rubah"
+            "ekor_rubah",
+            "tas_selempang",
+            "tabung_oksigen",
+            "sayap_malaikat"
           ]
         },
         "backColor": {
@@ -715,7 +782,10 @@
             "koper",
             "senter",
             "palu",
-            "signboard"
+            "signboard",
+            "payung",
+            "tote_bag",
+            "piala"
           ]
         },
         "leftProp": {
@@ -737,7 +807,10 @@
             "koper",
             "senter",
             "palu",
-            "signboard"
+            "signboard",
+            "payung",
+            "tote_bag",
+            "piala"
           ]
         },
         "propColor": {
@@ -749,8 +822,8 @@
         "signText": {
           "type": "string",
           "default": "SUBSCRIBE!",
-          "description": "Custom text rendered on signboard prop (max 18 chars).",
-          "maxLength": 18
+          "description": "Custom text rendered on signboard prop (supports multiple lines with \\n, max 60 chars).",
+          "maxLength": 60
         },
         "vfx": {
           "type": "string",
@@ -764,7 +837,11 @@
             "loading",
             "stars",
             "fire",
-            "hati"
+            "hati",
+            "music",
+            "zzz",
+            "badai",
+            "halo"
           ]
         },
         "pose": {

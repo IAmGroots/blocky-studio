@@ -54,19 +54,19 @@ const FIELD_DESCRIPTIONS = {
   freckles: 'Cute nose/cheek freckles.',
   bandaid: 'Adhesive bandage on cheek or nose.',
   faceEmote: '2D storytelling comic emote painted on face.',
-  hairStyle: '15 3D hairstyle geometries (hidden when hijab/hood_up/helm_motor is worn).',
+  hairStyle: '24 3D hairstyle geometries (hidden when hijab/hood_up/helm_motor is worn).',
   hair: 'Primary hair color (#RRGGBB).',
   hairTwoTone: 'Enable secondary highlight hair tips.',
   hairHighlight: 'Two-tone hair tip highlight color (#RRGGBB).',
-  hijab: '3D open-front hijab style (bergo & pashmina auto-tuck neatly inside open outer jackets).',
+  hijab: '3D hijab / headwrap style (bergo, pashmina, segi_empat & sport auto-tuck neatly inside open outer jackets; turban leaves neck open; niqab adds lower-face veil).',
   hijabColor: 'Hijab fabric color (#RRGGBB).',
-  hat: 'Headwear / helmet style.',
+  hat: 'Headwear / helmet / traditional / fantasy hat style (20 styles + none).',
   hatColor: 'Primary headwear color (#RRGGBB).',
   hatAccent: 'Headwear accent / brim / gem color (#RRGGBB).',
-  topStyle: 'Base shirt cut (kaos, hoodie, varsity, lengan_panjang).',
-  outerLayer: 'Layered outer jacket / vest / apron over base shirt.',
+  topStyle: 'Base shirt cut (kaos, hoodie, varsity, lengan_panjang, kemeja, turtleneck).',
+  outerLayer: 'Layered outer jacket / coat / kimono / knit vest / apron over base shirt.',
   outerColor: 'Outer layer fabric color (#RRGGBB).',
-  costume: 'Themed Indonesian school uniforms, batik, koko, astronaut, or armor.',
+  costume: 'Themed Indonesian school uniforms, batik, koko, astronaut, armor, polisi, koki, olahraga, or ojol jacket.',
   shirt: 'Primary shirt color (#RRGGBB).',
   pattern: '2D fabric pattern printed on shirt (used when costume is none).',
   patternColor: 'Secondary pattern / batik / accent color (#RRGGBB).',
@@ -86,7 +86,7 @@ const FIELD_DESCRIPTIONS = {
   sole: 'Shoe sole color (#RRGGBB).',
   laces: 'Shoe laces color (#RRGGBB).',
   shoeStripe: 'Shoe side stripe / rollerblade wheel / sock stripe color (#RRGGBB).',
-  hpStyle: 'Over-ear headphones style.',
+  hpStyle: 'Headphones & audio style (6 on-head models: klasik, cat_ear, bunny_ear, headset_mic, retro, cyber; plus earbud & leher).',
   hpBody: 'Headphone body color (#RRGGBB).',
   hpAccent: 'Headphone accent ring / ear glow color (#RRGGBB).',
   glasses: 'Eyewear / visor / monocle style.',
@@ -104,7 +104,7 @@ const FIELD_DESCRIPTIONS = {
   rightProp: 'Built-in 3D prop held in right hand.',
   leftProp: 'Built-in 3D prop held in left hand.',
   propColor: 'Accent color applied to held props & signboard border (#RRGGBB).',
-  signText: 'Custom text rendered on signboard prop (max 18 chars).',
+  signText: 'Custom text rendered on signboard prop (supports multiple lines with \\n, max 60 chars).',
   vfx: 'Animated 3D storytelling VFX floating above head.',
   pose: 'Base resting pose blended with non-override animations.',
   anim: 'Deterministic looping Three.js video actor animation.',
@@ -229,22 +229,22 @@ function validateCharacter(raw, label = 'character') {
       if (k === 'name' && v.length > 28) warnings.push(`${label}.name: exceeds 28 chars and will be truncated`);
       if (k === 'num' && v.length > 4) warnings.push(`${label}.num: exceeds 4 chars and will be truncated`);
       if (k === 'backText' && v.length > 10) warnings.push(`${label}.backText: exceeds 10 chars and will be truncated`);
-      if (k === 'signText' && v.length > 18) warnings.push(`${label}.signText: exceeds 18 chars and will be truncated`);
+      if (k === 'signText' && v.length > 60) warnings.push(`${label}.signText: exceeds 60 chars and will be truncated`);
     }
   }
 
   // Aesthetic & visual conflict hints (non-blocking)
   const merged = BS.sanitizeConfig(raw);
-  if (merged.hijab !== 'none' && merged.hat !== 'none' && !['mahkota', 'wisuda', 'baret', 'astronot'].includes(merged.hat)) {
+  if (merged.hijab !== 'none' && merged.hat !== 'none' && !['mahkota', 'wisuda', 'baret', 'astronot', 'ikat_kepala', 'penyihir'].includes(merged.hat)) {
     warnings.push(`${label}: hijab="${merged.hijab}" combined with hat="${merged.hat}" may overlap on crown`);
   }
-  if (merged.hat === 'helm_motor' && (merged.glasses !== 'none' || merged.mask || merged.hpStyle !== 'none')) {
-    warnings.push(`${label}: hat="helm_motor" automatically hides glasses, mask, and headphones`);
+  if (merged.hat === 'helm_motor' && (merged.glasses !== 'none' || merged.mask || !['none', 'leher'].includes(merged.hpStyle))) {
+    warnings.push(`${label}: hat="helm_motor" automatically hides glasses, mask, and head-mounted headphones`);
   }
-  if (merged.hijab !== 'none' && merged.neckAcc !== 'none') {
+  if (merged.hijab !== 'none' && merged.hijab !== 'turban' && merged.neckAcc !== 'none') {
     warnings.push(`${label}: hijab="${merged.hijab}" automatically hides neckAcc="${merged.neckAcc}"`);
   }
-  if (['ransel', 'jubah', 'jetpack', 'perisai'].includes(merged.backAcc) && raw.showBackPrint === true && raw.backText) {
+  if (['ransel', 'jubah', 'jetpack', 'perisai', 'tabung_oksigen'].includes(merged.backAcc) && raw.showBackPrint === true && raw.backText) {
     warnings.push(`${label}: backAcc="${merged.backAcc}" automatically hides back print`);
   }
   if (raw.eyeColorR && String(raw.eyeColorR).toLowerCase() !== BS.DEFAULT_CONFIG.eyeColorR.toLowerCase() && !merged.heterochromia) {
@@ -301,7 +301,7 @@ function generateJsonSchema() {
       if (k === 'name') prop.maxLength = 28;
       if (k === 'num') prop.maxLength = 4;
       if (k === 'backText') prop.maxLength = 10;
-      if (k === 'signText') prop.maxLength = 18;
+      if (k === 'signText') prop.maxLength = 60;
       properties[k] = prop;
     }
   }
