@@ -128,36 +128,47 @@
     rigMode: ['r15', 'r6'],
     lod: ['video', 'medium', 'high'],
     headShape: ['blocky', 'silinder', 'kotak', 'chibi'],
-    earStyle: ['none', 'manusia', 'elf', 'kucing', 'kelinci', 'antena'],
+    earStyle: ['none', 'manusia', 'elf', 'kucing', 'kelinci', 'antena', 'beruang', 'rubah', 'tanduk'],
     handShape: ['blocky', 'cgrip', 'jari'],
-    eyeShape: ['bulat', 'anime', 'sipit', 'titik', 'led', 'bintang', 'ketawa', 'kedip'],
+    eyeShape: ['bulat', 'anime', 'sipit', 'titik', 'led', 'bintang', 'ketawa', 'kedip', 'hati', 'spiral', 'silang', 'kucing'],
     browStyle: ['normal', 'tebal', 'tipis', 'galak', 'sedih', 'terkejut'],
-    mouthShape: ['antusias', 'senyum', 'smirk', 'ketawa', 'marah', 'melet', 'kaget_o', 'sedih'],
+    mouthShape: ['antusias', 'senyum', 'smirk', 'ketawa', 'marah', 'melet', 'kaget_o', 'sedih', 'kucing_w', 'datar', 'geram', 'siul'],
     viseme: ['auto', 'rest', 'A', 'I', 'U', 'E', 'O', 'MBP', 'FV', 'L', 'SZ', 'WQ'],
     eyelashes: ['none', 'halus', 'tebal'],
     facialHair: ['none', 'kumis', 'janggut', 'brewok'],
     facePaint: ['none', 'sport', 'tribal'],
     bandaid: ['none', 'pipi', 'hidung'],
-    faceEmote: ['none', 'sweat', 'vein', 'tears', 'pout', 'shine'],
-    hairStyle: ['poni', 'pendek', 'spiky', 'belah_tengah', 'bob', 'ponytail', 'twintails', 'afro', 'cepol', 'double_buns', 'kepang', 'undercut', 'gondrong', 'belah_samping', 'botak'],
-    hijab: ['none', 'bergo', 'pashmina', 'syari'],
-    hat: ['none', 'cap_depan', 'cap_balik', 'beanie', 'mahkota', 'hood_up', 'helm_proyek', 'helm_motor', 'peci', 'wisuda', 'koki', 'polisi', 'jerami', 'astronot', 'baret'],
-    topStyle: ['kaos', 'hoodie', 'varsity', 'lengan_panjang'],
-    outerLayer: ['none', 'blazer', 'jas_lab', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'apron'],
-    costume: ['none', 'seragam_sd', 'seragam_smp', 'seragam_sma', 'batik', 'koko', 'astronot', 'armor'],
-    pattern: ['polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot'],
-    chestIcon: ['none', 'bintang', 'petir', 'hati', 'mahkota', 'api'],
+    faceEmote: ['none', 'sweat', 'vein', 'tears', 'pout', 'shine', 'blush_lines', 'gloom', 'sparkle'],
+    hairStyle: [
+      'poni', 'pendek', 'spiky', 'belah_tengah', 'bob',
+      'ponytail', 'twintails', 'afro', 'cepol', 'double_buns',
+      'kepang', 'undercut', 'gondrong', 'belah_samping', 'botak',
+      'mullet', 'mohawk', 'pompadour', 'koma', 'cepak',
+      'panjang_lurus', 'kuncir_samping', 'kepang_satu', 'ikal'
+    ],
+    hijab: ['none', 'bergo', 'pashmina', 'syari', 'segi_empat', 'turban', 'sport', 'niqab'],
+    hat: [
+      'none', 'cap_depan', 'cap_balik', 'beanie', 'mahkota',
+      'hood_up', 'helm_proyek', 'helm_motor', 'peci', 'wisuda',
+      'koki', 'polisi', 'jerami', 'astronot', 'baret',
+      'bucket', 'koboi', 'fedora', 'ikat_kepala', 'blangkon', 'penyihir'
+    ],
+    topStyle: ['kaos', 'hoodie', 'varsity', 'lengan_panjang', 'kemeja', 'turtleneck'],
+    outerLayer: ['none', 'blazer', 'jas_lab', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'apron', 'puffer', 'trench', 'kimono', 'rompi_rajut'],
+    costume: ['none', 'seragam_sd', 'seragam_smp', 'seragam_sma', 'batik', 'koko', 'astronot', 'armor', 'polisi', 'koki', 'olahraga', 'ojol'],
+    pattern: ['polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot', 'flanel_kotak', 'camo', 'gradasi'],
+    chestIcon: ['none', 'bintang', 'petir', 'hati', 'mahkota', 'api', 'roket', 'musik', 'tengkorak'],
     logoTarget: ['dada', 'punggung', 'keduanya'],
-    bottomStyle: ['panjang', 'pendek', 'cargo', 'rok', 'training', 'overall', 'sarung', 'jeans_sobek', 'celana_kulot'],
-    shoeStyle: ['sneakers', 'boots', 'pantofel', 'sandal', 'rollerblades', 'telanjang'],
-    hpStyle: ['none', 'klasik', 'cat_ear'],
-    glasses: ['none', 'bulat', 'kotak', 'hitam', 'visor', 'monocle'],
+    bottomStyle: ['panjang', 'pendek', 'cargo', 'rok', 'training', 'overall', 'sarung', 'jeans_sobek', 'celana_kulot', 'rok_panjang', 'chino', 'jogger'],
+    shoeStyle: ['sneakers', 'boots', 'pantofel', 'sandal', 'rollerblades', 'telanjang', 'mary_jane', 'loafers', 'sandal_jepit'],
+    hpStyle: ['none', 'klasik', 'cat_ear', 'bunny_ear', 'headset_mic', 'retro', 'cyber', 'earbud', 'leher'],
+    glasses: ['none', 'bulat', 'kotak', 'hitam', 'visor', 'monocle', 'cat_eye', 'goggles', 'dahi'],
     neckAcc: ['none', 'dasi', 'dasi_kupu', 'syal', 'kalung', 'lanyard', 'stetoskop', 'bandana', 'kamera_kalung'],
     wristAcc: ['none', 'jam', 'gelang', 'sarung_tangan', 'fingerless', 'perban'],
-    backAcc: ['none', 'ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'quiver', 'ekor_kucing', 'ekor_naga', 'perisai', 'ekor_rubah'],
-    rightProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard'],
-    leftProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard'],
-    vfx: ['none', 'idea', 'question', 'exclaim', 'loading', 'stars', 'fire', 'hati'],
+    backAcc: ['none', 'ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'quiver', 'ekor_kucing', 'ekor_naga', 'perisai', 'ekor_rubah', 'tas_selempang', 'tabung_oksigen', 'sayap_malaikat'],
+    rightProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard', 'payung', 'tote_bag', 'piala'],
+    leftProp: ['none', 'mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'laptop', 'buku', 'pointer', 'kamera', 'kopi', 'koper', 'senter', 'palu', 'signboard', 'payung', 'tote_bag', 'piala'],
+    vfx: ['none', 'idea', 'question', 'exclaim', 'loading', 'stars', 'fire', 'hati', 'music', 'zzz', 'badai', 'halo'],
     pose: ['dinamis', 'santai', 'hore', 'lompat', 'lari', 'duduk', 'peace', 'silang_tangan'],
     anim: ['diam', 'idle', 'walk', 'walk_fast', 'run', 'sit_chair', 'sit_type', 'talk_1', 'talk_2', 'talk_3', 'point', 'nod', 'shake_head', 'shock', 'sad', 'laugh', 'scroll_phone', 'melambai', 'joget', 'tepuk_tangan', 'tidur'],
     lookMode: ['free', 'camera', 'cursor'],
@@ -730,9 +741,11 @@
     const pal = pick(palettes);
     const useHijab = Math.random() < 0.16;
     const hat = !useHijab && Math.random() < 0.42
-      ? pick(['cap_depan', 'cap_balik', 'beanie', 'mahkota', 'helm_proyek', 'peci', 'koki', 'jerami', 'baret'])
+      ? pick(['cap_depan', 'cap_balik', 'beanie', 'mahkota', 'helm_proyek', 'peci', 'koki', 'jerami', 'baret', 'bucket', 'koboi', 'fedora', 'ikat_kepala', 'blangkon'])
       : 'none';
-    const hpStyle = !useHijab && hat === 'none' && Math.random() < 0.55 ? pick(['klasik', 'cat_ear']) : 'none';
+    const hpStyle = !useHijab && hat === 'none' && Math.random() < 0.58
+      ? pick(['klasik', 'cat_ear', 'bunny_ear', 'headset_mic', 'retro', 'cyber', 'earbud', 'leher'])
+      : (!useHijab && Math.random() < 0.22 ? pick(['earbud', 'leher']) : 'none');
     const numVal = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
     const facePreset = pick(Object.values(FACE_PRESETS));
 
@@ -747,50 +760,56 @@
       headScale: Number((0.94 + Math.random() * 0.14).toFixed(2)),
       limbLength: 1.0,
       headShape: pick(['blocky', 'blocky', 'blocky', 'chibi', 'kotak']),
-      earStyle: !useHijab && Math.random() < 0.25 ? pick(['manusia', 'elf', 'kucing', 'kelinci', 'antena']) : 'none',
+      earStyle: !useHijab && Math.random() < 0.25 ? pick(['manusia', 'elf', 'kucing', 'kelinci', 'antena', 'beruang', 'rubah', 'tanduk']) : 'none',
       handShape: pick(['blocky', 'blocky', 'cgrip']),
 
       skin: pick(SWATCHES.skin),
-      eyeShape: facePreset.eyeShape,
+      eyeShape: Math.random() < 0.2 ? pick(['hati', 'kucing', 'bintang', 'anime']) : facePreset.eyeShape,
       eyeColor: pick(SWATCHES.eye),
       heterochromia: Math.random() < 0.15,
       eyeColorR: pick(SWATCHES.eye),
       browStyle: facePreset.browStyle,
-      mouthShape: facePreset.mouthShape,
+      mouthShape: Math.random() < 0.2 ? pick(['kucing_w', 'datar', 'siul', 'senyum']) : facePreset.mouthShape,
       eyelashes: Math.random() < 0.3 ? 'halus' : 'none',
       facialHair: !useHijab && Math.random() < 0.14 ? pick(['kumis', 'janggut']) : 'none',
       blushIntensity: Math.floor(Math.random() * 45) + 15,
       freckles: Math.random() < 0.22,
       bandaid: Math.random() < 0.2 ? pick(['pipi', 'hidung']) : 'none',
-      faceEmote: Math.random() < 0.18 ? pick(['sweat', 'vein', 'pout']) : 'none',
+      faceEmote: Math.random() < 0.2 ? pick(['sweat', 'vein', 'pout', 'blush_lines', 'sparkle']) : 'none',
 
-      hairStyle: pick(['poni', 'pendek', 'spiky', 'belah_tengah', 'bob', 'ponytail', 'twintails', 'afro', 'cepol', 'undercut', 'gondrong']),
+      hairStyle: pick([
+        'poni', 'pendek', 'spiky', 'belah_tengah', 'bob', 'ponytail', 'twintails',
+        'afro', 'cepol', 'undercut', 'gondrong', 'mullet', 'mohawk', 'pompadour',
+        'koma', 'cepak', 'panjang_lurus', 'kuncir_samping', 'kepang_satu', 'ikal'
+      ]),
       hair: pick(SWATCHES.hair),
       hairTwoTone: Math.random() < 0.4,
       hairHighlight: pal.accent,
-      hijab: useHijab ? pick(['bergo', 'pashmina', 'syari']) : 'none',
+      hijab: useHijab ? pick(['bergo', 'pashmina', 'syari', 'segi_empat', 'turban', 'sport']) : 'none',
       hijabColor: pal.primary,
       hat,
       hatColor: pal.pants,
       hatAccent: pal.accent,
 
-      topStyle: pick(['kaos', 'hoodie', 'varsity', 'lengan_panjang']),
-      outerLayer: Math.random() < 0.35 ? pick(['blazer', 'flanel', 'rompi', 'jaket_kulit', 'kardigan']) : 'none',
+      topStyle: pick(['kaos', 'hoodie', 'varsity', 'lengan_panjang', 'kemeja', 'turtleneck']),
+      outerLayer: Math.random() < 0.38 ? pick(['blazer', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'puffer', 'trench', 'kimono', 'rompi_rajut']) : 'none',
       outerColor: pal.pants,
       costume: 'none',
       shirt: pal.primary,
-      pattern: pick(['polos', 'polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot']),
+      pattern: pick(['polos', 'polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot', 'flanel_kotak', 'camo', 'gradasi']),
       patternColor: pal.secondary,
       num: Math.random() < 0.7 ? numVal : '',
       backText: pick(['BLOCKY', 'HERO', 'STAR', 'NOVA', 'VIBE', 'PRO']),
       showBackPrint: true,
       numColor: '#ffffff',
       numOutline: pal.pants,
-      chestIcon: pick(['none', 'none', 'bintang', 'petir', 'hati', 'mahkota', 'api']),
-      bottomStyle: pick(['panjang', 'pendek', 'cargo', 'training', 'jeans_sobek', 'celana_kulot']),
+      chestIcon: pick(['none', 'none', 'bintang', 'petir', 'hati', 'mahkota', 'api', 'roket', 'musik', 'tengkorak']),
+      bottomStyle: useHijab
+        ? pick(['rok_panjang', 'celana_kulot', 'panjang', 'rok'])
+        : pick(['panjang', 'pendek', 'cargo', 'training', 'jeans_sobek', 'celana_kulot', 'chino', 'jogger']),
       pants: pal.pants,
       socksColor: '#f2f0ea',
-      shoeStyle: pick(['sneakers', 'sneakers', 'boots', 'rollerblades', 'sandal']),
+      shoeStyle: pick(['sneakers', 'sneakers', 'boots', 'rollerblades', 'sandal', 'mary_jane', 'loafers', 'sandal_jepit']),
       shoe: pal.shoe,
       sole: '#bfc3c8',
       laces: pal.accent,
@@ -799,7 +818,7 @@
       hpStyle,
       hpBody: '#14141a',
       hpAccent: pal.accent,
-      glasses: Math.random() < 0.4 ? pick(['bulat', 'kotak', 'hitam', 'visor', 'monocle']) : 'none',
+      glasses: Math.random() < 0.42 ? pick(['bulat', 'kotak', 'hitam', 'visor', 'monocle', 'cat_eye', 'goggles', 'dahi']) : 'none',
       glassesColor: Math.random() < 0.5 ? '#1b1f2a' : pal.accent,
       mask: Math.random() < 0.14,
       maskColor: '#1e2433',
@@ -808,14 +827,14 @@
       wristAcc: Math.random() < 0.35 ? pick(['jam', 'gelang', 'fingerless']) : 'none',
       wristColor: pal.pants,
       belt: Math.random() < 0.3,
-      backAcc: Math.random() < 0.55 ? pick(['ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'perisai', 'ekor_kucing', 'ekor_rubah']) : 'none',
+      backAcc: Math.random() < 0.55 ? pick(['ransel', 'jubah', 'sayap', 'skateboard', 'gitar', 'jetpack', 'perisai', 'ekor_kucing', 'ekor_rubah', 'tas_selempang', 'sayap_malaikat']) : 'none',
       backColor: pal.pants,
       backAccent: pal.accent,
-      rightProp: Math.random() < 0.55 ? pick(['mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'kopi', 'kamera', 'senter', 'pointer']) : 'none',
-      leftProp: Math.random() < 0.25 ? pick(['buku', 'kopi', 'hp']) : 'none',
+      rightProp: Math.random() < 0.55 ? pick(['mikrofon', 'gamepad', 'pedang', 'boba', 'hp', 'kopi', 'kamera', 'senter', 'pointer', 'payung', 'tote_bag', 'piala']) : 'none',
+      leftProp: Math.random() < 0.25 ? pick(['buku', 'kopi', 'hp', 'tote_bag']) : 'none',
       propColor: pal.accent,
       signText: 'HALO!',
-      vfx: Math.random() < 0.22 ? pick(['idea', 'question', 'exclaim', 'stars', 'hati']) : 'none',
+      vfx: Math.random() < 0.24 ? pick(['idea', 'question', 'exclaim', 'stars', 'hati', 'music', 'halo']) : 'none',
 
       pose: pick(['dinamis', 'santai', 'hore', 'lompat', 'peace', 'silang_tangan']),
       anim: pick(['idle', 'walk', 'talk_1', 'melambai', 'joget', 'tepuk_tangan']),
@@ -879,7 +898,7 @@
         if (k === 'customLogo') {
           out[k] = String(raw[k]).startsWith('data:image/') ? String(raw[k]) : '';
         } else {
-          const maxLen = k === 'name' ? 28 : k === 'signText' ? 18 : k === 'backText' ? 10 : k === 'num' ? 4 : 32;
+          const maxLen = k === 'name' ? 28 : k === 'signText' ? 60 : k === 'backText' ? 10 : k === 'num' ? 4 : 32;
           const val = String(raw[k]).slice(0, maxLen);
           if (ENUMS[k] && !ENUMS[k].includes(val)) continue;
           out[k] = val;

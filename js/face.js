@@ -82,6 +82,56 @@
       g.closePath();
       g.stroke();
       g.fill();
+    } else if (icon === 'roket') {
+      const s = size * 0.95;
+      g.beginPath();
+      g.moveTo(cx, cy - s);
+      g.quadraticCurveTo(cx + s * 0.58, cy - s * 0.35, cx + s * 0.46, cy + s * 0.52);
+      g.lineTo(cx + s * 0.82, cy + s * 0.84);
+      g.lineTo(cx + s * 0.34, cy + s * 0.72);
+      g.lineTo(cx - s * 0.34, cy + s * 0.72);
+      g.lineTo(cx - s * 0.82, cy + s * 0.84);
+      g.lineTo(cx - s * 0.46, cy + s * 0.52);
+      g.quadraticCurveTo(cx - s * 0.58, cy - s * 0.35, cx, cy - s);
+      g.closePath();
+      g.stroke();
+      g.fill();
+      g.fillStyle = stroke;
+      g.beginPath();
+      g.arc(cx, cy - s * 0.14, s * 0.20, 0, Math.PI * 2);
+      g.fill();
+    } else if (icon === 'musik') {
+      const s = size * 0.88;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.roundRect(cx - s * 0.46, cy - s * 0.84, s * 1.12, s * 0.26, s * 0.08);
+      g.roundRect(cx - s * 0.46, cy - s * 0.84, s * 0.22, s * 1.32, s * 0.08);
+      g.roundRect(cx + s * 0.44, cy - s * 0.84, s * 0.22, s * 1.18, s * 0.08);
+      g.stroke();
+      g.fill();
+      [-0.54, 0.36].forEach((ox, idx) => {
+        g.beginPath();
+        g.ellipse(cx + s * ox, cy + s * (idx === 0 ? 0.52 : 0.38), s * 0.34, s * 0.25, -0.3, 0, Math.PI * 2);
+        g.stroke();
+        g.fill();
+      });
+    } else if (icon === 'tengkorak') {
+      const s = size * 0.90;
+      g.beginPath();
+      g.arc(cx, cy - s * 0.14, s * 0.76, Math.PI * 0.88, Math.PI * 0.12, false);
+      g.lineTo(cx + s * 0.46, cy + s * 0.78);
+      g.lineTo(cx - s * 0.46, cy + s * 0.78);
+      g.closePath();
+      g.stroke();
+      g.fill();
+      g.fillStyle = stroke;
+      g.beginPath();
+      g.arc(cx - s * 0.28, cy - s * 0.12, s * 0.19, 0, Math.PI * 2);
+      g.arc(cx + s * 0.28, cy - s * 0.12, s * 0.19, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(cx - s * 0.22, cy + s * 0.44, s * 0.10, s * 0.26);
+      g.fillRect(cx - s * 0.05, cy + s * 0.44, s * 0.10, s * 0.26);
+      g.fillRect(cx + s * 0.12, cy + s * 0.44, s * 0.10, s * 0.26);
     }
     g.restore();
   }
@@ -194,6 +244,46 @@
         } else {
           g.stroke(new Path2D(`M${x - 110} 562Q${x} 448 ${x + 110} 562`));
         }
+      } else if (eyeShape === 'silang') {
+        g.strokeStyle = '#2a1a1c';
+        g.lineWidth = 34;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(x - 86, 466); g.lineTo(x + 86, 626);
+        g.moveTo(x + 86, 466); g.lineTo(x - 86, 626);
+        g.stroke();
+      } else if (eyeShape === 'spiral') {
+        el(x, 542, 126, 146, '#ffffff');
+        g.save();
+        g.strokeStyle = '#2a1a1c';
+        g.lineWidth = 18;
+        g.lineCap = 'round';
+        g.beginPath();
+        for (let a = 0; a <= Math.PI * 5.4; a += 0.18) {
+          const r = 8 + a * 6.4;
+          const sx = x + Math.cos(a * s) * r;
+          const sy = 544 + Math.sin(a * s) * r;
+          if (a === 0) g.moveTo(sx, sy); else g.lineTo(sx, sy);
+        }
+        g.stroke();
+        g.restore();
+      } else if (eyeShape === 'hati') {
+        g.save();
+        const hx = x + lookX * 0.45;
+        const hy = 546 + lookY * 0.45;
+        const hs = 118;
+        g.beginPath();
+        g.moveTo(hx, hy + hs * 0.92);
+        g.bezierCurveTo(hx - hs * 1.38, hy + hs * 0.14, hx - hs * 1.15, hy - hs * 1.05, hx, hy - hs * 0.30);
+        g.bezierCurveTo(hx + hs * 1.15, hy - hs * 1.05, hx + hs * 1.38, hy + hs * 0.14, hx, hy + hs * 0.92);
+        g.closePath();
+        g.fillStyle = '#e11d48';
+        g.fill();
+        g.lineWidth = 16;
+        g.strokeStyle = '#4c0519';
+        g.stroke();
+        el(hx - 42, hy - 34, 20, 26, 'rgba(255,255,255,0.88)');
+        g.restore();
       } else if (eyeShape === 'titik') {
         el(x + lookX * 0.7, 554 + lookY * 0.7, 36, 42, '#1c1518');
         el(x + lookX * 0.7 - 12, 536 + lookY * 0.7, 11, 13, '#ffffff');
@@ -226,6 +316,13 @@
           g.fill();
           g.restore();
           el(px - 28, py - 44, 22, 26, '#ffffff');
+        } else if (eyeShape === 'kucing') {
+          el(px, py, 86, 104, irisDark);
+          el(px, py + 18, 68, 72, irisLight);
+          // Sharp vertical feline slit pupil
+          el(px, py, 19, 76, '#12090d');
+          el(px - 28, py - 44, 24, 30, '#ffffff');
+          el(px + 24, py + 40, 12, 14, '#ffffff');
         } else {
           el(px, py, 84, 104, irisDark);
           el(px, py + 20, 66, 74, irisLight);
@@ -372,6 +469,45 @@
       g.lineWidth = 22;
       g.lineCap = 'round';
       g.stroke(new Path2D('M-56 -22 Q-18 -18 -22 -56 M56 -22 Q18 -18 22 -56 M-56 22 Q-18 18 -22 56 M56 22 Q18 18 22 56'));
+      g.restore();
+    } else if (emote === 'blush_lines') {
+      g.save();
+      g.strokeStyle = 'rgba(239, 68, 68, 0.78)';
+      g.lineWidth = 11;
+      g.lineCap = 'round';
+      [195, 228, 261, 478, 512, 546, 762, 795, 828].forEach((bx, idx) => {
+        const by = idx >= 3 && idx <= 5 ? 656 : 700;
+        g.beginPath();
+        g.moveTo(bx + 12, by - 26);
+        g.lineTo(bx - 12, by + 26);
+        g.stroke();
+      });
+      g.restore();
+    } else if (emote === 'gloom') {
+      g.save();
+      const gr = g.createLinearGradient(0, 70, 0, 390);
+      gr.addColorStop(0, 'rgba(30, 41, 82, 0.75)');
+      gr.addColorStop(1, 'rgba(30, 41, 82, 0)');
+      g.fillStyle = gr;
+      g.fillRect(100, 70, 824, 310);
+      g.strokeStyle = 'rgba(30, 58, 138, 0.78)';
+      g.lineWidth = 12;
+      g.lineCap = 'round';
+      for (let gx = 164; gx <= 860; gx += 46) {
+        const len = 175 + ((gx * 17) % 95);
+        g.beginPath();
+        g.moveTo(gx, 88);
+        g.lineTo(gx, 88 + len);
+        g.stroke();
+      }
+      g.restore();
+    } else if (emote === 'sparkle') {
+      g.save();
+      [[168, 430, 42, '#fde047'], [858, 420, 46, '#fde047'], [208, 725, 28, '#ffffff'], [822, 718, 30, '#ffffff']].forEach(([sx, sy, sr, sc]) => {
+        g.fillStyle = sc;
+        drawStarPath(g, sx, sy, 4, sr, sr * 0.28);
+        g.fill();
+      });
       g.restore();
     }
 
@@ -556,6 +692,43 @@
       g.lineWidth = 28;
       g.lineCap = 'round';
       g.stroke(new Path2D('M404 868 Q512 778 620 868'));
+    } else if (mode === 'kucing_w') {
+      g.strokeStyle = '#4a1220';
+      g.lineWidth = 26;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.stroke(new Path2D('M386 798 Q450 874 512 804 Q574 874 638 798'));
+    } else if (mode === 'datar') {
+      g.strokeStyle = '#4a1220';
+      g.lineWidth = 28;
+      g.lineCap = 'round';
+      g.stroke(new Path2D('M408 818 L616 818'));
+    } else if (mode === 'geram') {
+      g.save();
+      g.fillStyle = '#ffffff';
+      g.strokeStyle = '#2a0d14';
+      g.lineWidth = 20;
+      g.beginPath();
+      g.roundRect(386, 782, 252, 86, 36);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.roundRect(386, 782, 252, 86, 36);
+      g.clip();
+      g.lineWidth = 11;
+      g.beginPath();
+      g.moveTo(386, 825); g.lineTo(638, 825);
+      [448, 512, 576].forEach((tx) => { g.moveTo(tx, 782); g.lineTo(tx, 868); });
+      g.stroke();
+      g.restore();
+    } else if (mode === 'siul') {
+      el(538, 822, 34, 40, '#4a1220');
+      el(538, 832, 16, 14, '#e8626c');
+      g.strokeStyle = '#2a0d14';
+      g.lineWidth = 14;
+      g.beginPath();
+      g.ellipse(538, 822, 34, 40, 0, 0, Math.PI * 2);
+      g.stroke();
     }
   }
 
@@ -665,6 +838,79 @@
       return;
     }
 
+    if (costume === 'polisi') {
+      const base = cfg.shirt || '#a18868';
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+      // Dark placket, tactical flap pockets & gold police shield badge
+      g.fillStyle = adjustHex(T, base, 0.76);
+      g.fillRect(W * 0.465, 0, W * 0.07, H);
+      g.fillRect(W * 0.14, H * 0.24, 118, 122);
+      g.fillRect(W * 0.63, H * 0.24, 118, 122);
+      g.fillStyle = '#1e293b';
+      g.fillRect(W * 0.12, 16, 110, 26);
+      g.fillRect(W * 0.66, 16, 110, 26);
+      g.fillStyle = '#facc15';
+      drawStarPath(g, W * 0.74, H * 0.17, 6, 30, 16);
+      g.fill();
+      g.fillRect(W * 0.16, H * 0.19, 86, 18);
+      return;
+    }
+
+    if (costume === 'koki') {
+      const base = cfg.shirt || '#f8fafc';
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+      // Double-breasted chef jacket trim + twin vertical rows of buttons
+      g.strokeStyle = pCol || '#1e293b';
+      g.lineWidth = 10;
+      g.strokeRect(W * 0.30, 24, W * 0.40, H - 48);
+      g.fillStyle = '#1e293b';
+      for (let y = 78; y < H - 60; y += 84) {
+        g.beginPath();
+        g.arc(W * 0.36, y, 11, 0, Math.PI * 2);
+        g.arc(W * 0.64, y, 11, 0, Math.PI * 2);
+        g.fill();
+      }
+      return;
+    }
+
+    if (costume === 'olahraga') {
+      g.fillStyle = cfg.shirt;
+      g.fillRect(0, 0, W, H);
+      // Dynamic athletic V-chevron & side racing panels
+      g.fillStyle = pCol;
+      g.fillRect(0, 0, 52, H);
+      g.fillRect(W - 52, 0, 52, H);
+      g.beginPath();
+      g.moveTo(0, 50);
+      g.lineTo(W * 0.5, 195);
+      g.lineTo(W, 50);
+      g.lineTo(W, 112);
+      g.lineTo(W * 0.5, 256);
+      g.lineTo(0, 112);
+      g.closePath();
+      g.fill();
+      return;
+    }
+
+    if (costume === 'ojol') {
+      const base = cfg.shirt || '#10b981';
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+      // Iconic Indonesian ride-hail / courier jacket: dark upper shoulder yoke, silver reflective chest band & center zipper!
+      g.fillStyle = '#111827';
+      g.fillRect(0, 0, W, H * 0.25);
+      g.fillRect(0, H * 0.88, W, H * 0.12);
+      g.fillStyle = '#e2e8f0';
+      g.fillRect(0, H * 0.25, W, 24);
+      g.fillStyle = pCol || '#047857';
+      g.fillRect(0, H * 0.25 + 24, W, 14);
+      g.fillStyle = '#1f2937';
+      g.fillRect(W * 0.485, 0, W * 0.03, H);
+      return;
+    }
+
     // Standard fabric patterns
     g.fillStyle = pCol;
     if (cfg.pattern === 'garis_h') {
@@ -696,6 +942,37 @@
           g.fill();
         }
       }
+    } else if (cfg.pattern === 'flanel_kotak') {
+      g.save();
+      g.globalAlpha = 0.48;
+      for (let y = 0; y < H; y += 80) g.fillRect(0, y, W, 36);
+      for (let x = 0; x < W; x += 80) g.fillRect(x, 0, 36, H);
+      g.globalAlpha = 0.85;
+      g.fillStyle = adjustHex(T, pCol, 0.55);
+      for (let y = 14; y < H; y += 80) g.fillRect(0, y, W, 8);
+      for (let x = 14; x < W; x += 80) g.fillRect(x, 0, 8, H);
+      g.restore();
+    } else if (cfg.pattern === 'camo') {
+      const cDark = adjustHex(T, pCol, 0.58);
+      const cMid = pCol;
+      const blobs = [
+        [40, 45, 130, 62, cMid], [230, 20, 150, 74, cDark], [390, 95, 120, 68, cMid],
+        [90, 165, 160, 76, cDark], [300, 195, 145, 68, cMid], [15, 285, 135, 72, cMid],
+        [205, 305, 165, 78, cDark], [380, 325, 130, 64, cMid], [65, 415, 155, 72, cDark],
+        [285, 430, 165, 68, cMid]
+      ];
+      blobs.forEach(([bx, by, bw, bh, bc]) => {
+        g.fillStyle = bc;
+        g.beginPath();
+        g.roundRect(bx, by, bw, bh, 28);
+        g.fill();
+      });
+    } else if (cfg.pattern === 'gradasi') {
+      const grd = g.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, cfg.shirt);
+      grd.addColorStop(1, pCol);
+      g.fillStyle = grd;
+      g.fillRect(0, 0, W, H);
     }
   }
 
@@ -780,7 +1057,7 @@
     }
   }
 
-  // ---- Editable Signboard Prop Painter ----
+  // ---- Editable Signboard Prop Painter (Supports Multi-Line via Enter / \n!) ----
   function paintSignboard(canvas, text, accentColor) {
     const g = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
@@ -789,13 +1066,39 @@
     g.strokeStyle = accentColor || '#14b8b2';
     g.lineWidth = 22;
     g.strokeRect(14, 14, W - 28, H - 28);
-    const label = (text || 'HALO!').trim();
-    const fs = label.length > 12 ? 48 : label.length > 8 ? 64 : 84;
-    g.font = `900 ${fs}px "Arial Black",Arial,sans-serif`;
+
+    const raw = String(text || '').replace(/\r\n/g, '\n');
+    let lines = raw.split('\n').map((l) => l.trim());
+    while (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    while (lines.length > 1 && lines[0] === '') lines.shift();
+    lines = lines.slice(0, 4);
+    if (!lines.length || lines.every((l) => !l)) lines = ['HALO'];
+
+    const maxW = W - 76;
+    const maxH = H - 64;
+    const baseSizes = [84, 66, 50, 38];
+    let fs = baseSizes[Math.min(lines.length, 4) - 1];
+
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#111827';
-    g.fillText(label, W / 2, H / 2 + 4);
+    g.font = `900 ${fs}px "Arial Black",Arial,sans-serif`;
+
+    let widest = 0;
+    lines.forEach((l) => { widest = Math.max(widest, g.measureText(l).width); });
+    if (widest > maxW && widest > 0) {
+      fs = Math.max(20, Math.floor(fs * (maxW / widest)));
+    }
+    const lh = fs * 1.16;
+    if (lines.length * lh > maxH) {
+      fs = Math.max(20, Math.floor(fs * (maxH / (lines.length * lh))));
+    }
+    g.font = `900 ${fs}px "Arial Black",Arial,sans-serif`;
+    const finalLH = fs * 1.16;
+    const startY = H / 2 - ((lines.length - 1) * finalLH) / 2 + 2;
+    lines.forEach((line, idx) => {
+      g.fillText(line, W / 2, startY + idx * finalLH);
+    });
   }
 
   // ---- 4×4 Face Expression & Lip-Sync Atlas Generator (2048×2048 PNG for Blender!) ----

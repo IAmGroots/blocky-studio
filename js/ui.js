@@ -643,9 +643,11 @@
       cfg[key] = val;
       // Set authentic base shirt color when selecting themed costumes (while keeping Warna Baju Utama 100% editable!)
       if (key === 'costume') {
-        if (val === 'seragam_sd' || val === 'seragam_smp' || val === 'seragam_sma') cfg.shirt = '#f8fafc';
+        if (val === 'seragam_sd' || val === 'seragam_smp' || val === 'seragam_sma' || val === 'koki') cfg.shirt = '#f8fafc';
         else if (val === 'astronot') cfg.shirt = '#f1f5f9';
         else if (val === 'armor') cfg.shirt = '#334155';
+        else if (val === 'polisi') cfg.shirt = '#a18868';
+        else if (val === 'ojol') cfg.shirt = '#10b981';
       }
       applyAll(grid.dataset.rebake === 'true', true, true);
     });

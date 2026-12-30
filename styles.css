@@ -827,16 +827,29 @@ input[type="color"] {
   color: var(--text-muted);
 }
 
-.field-box input[type="text"] {
+.field-box input[type="text"],
+.field-box textarea {
   width: 100%;
   min-width: 0;
-  height: 34px;
-  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-control);
   color: var(--text);
-  font: 600 13px/1 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.field-box input[type="text"] {
+  height: 34px;
+  padding: 0 10px;
+}
+
+.field-box textarea {
+  min-height: 56px;
+  padding: 8px 10px;
+  resize: vertical;
 }
 
 /* Toggles & Sliders */
@@ -1345,10 +1358,13 @@ input[type="color"].cp-active {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 
 .cp-hex-box {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1363,7 +1379,8 @@ input[type="color"].cp-active {
 }
 
 .cp-hex-box input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 100%;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -1376,9 +1393,12 @@ input[type="color"].cp-active {
 }
 
 .cp-eyedropper {
+  flex: none;
   width: 32px;
+  height: 32px;
   min-inline-size: 32px;
   min-block-size: 32px;
+  padding: 0;
 }
 
 .cp-swatches {

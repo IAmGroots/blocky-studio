@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blocky Character Studio 3D — Video Generator</title>
-  <meta name="description" content="Generator karakter 3D blocky lengkap untuk video Three.js: Rig R6/R15, LOD ringan, Mix & Match wajah, Lip-Sync viseme, 15 rambut, hijab, kostum berlapis, prop 2 tangan, VFX, Toon/Clay/Voxel shader, Cast Lineup, WebM & Runtime JS.">
+  <meta name="description" content="Generator karakter 3D blocky lengkap untuk video Three.js: Rig R6/R15, LOD ringan, Mix & Match wajah, Lip-Sync viseme, 24 rambut, 8 opsi hijab, kostum berlapis, prop 2 tangan, VFX, Toon/Clay/Voxel shader, Cast Lineup, WebM & Runtime JS.">
   <meta name="color-scheme" content="light dark">
   <script>
     try {
@@ -285,6 +285,9 @@
                 <button type="button" class="chip" data-value="kucing">Kucing</button>
                 <button type="button" class="chip" data-value="kelinci">Kelinci</button>
                 <button type="button" class="chip" data-value="antena">Antena</button>
+                <button type="button" class="chip" data-value="beruang">Beruang</button>
+                <button type="button" class="chip" data-value="rubah">Rubah</button>
+                <button type="button" class="chip" data-value="tanduk">Tanduk</button>
               </div>
 
               <div class="sub-label">Bentuk Tangan</div>
@@ -310,7 +313,7 @@
                 <button type="button" class="chip" data-face-preset="ketawa">Ketawa</button>
                 <button type="button" class="chip" data-face-preset="marah">Marah</button>
                 <button type="button" class="chip" data-face-preset="bintang">Bintang</button>
-                <button type="button" class="chip" data-face-preset="melet">Melet :P</button>
+                <button type="button" class="chip" data-face-preset="melet">Melet</button>
                 <button type="button" class="chip" data-face-preset="kaget">Kaget</button>
                 <button type="button" class="chip" data-face-preset="sedih">Sedih</button>
                 <button type="button" class="chip" data-face-preset="ngantuk">Ngantuk</button>
@@ -328,8 +331,12 @@
                 <button type="button" class="chip" data-value="titik">Titik</button>
                 <button type="button" class="chip" data-value="led">LED Bot</button>
                 <button type="button" class="chip" data-value="bintang">Bintang</button>
-                <button type="button" class="chip" data-value="ketawa">^ ^</button>
+                <button type="button" class="chip" data-value="ketawa">Ketawa</button>
                 <button type="button" class="chip" data-value="kedip">Kedip</button>
+                <button type="button" class="chip" data-value="hati">Hati</button>
+                <button type="button" class="chip" data-value="spiral">Pusing</button>
+                <button type="button" class="chip" data-value="silang">Silang</button>
+                <button type="button" class="chip" data-value="kucing">Kucing</button>
               </div>
 
               <div class="sub-label">Gaya Alis</div>
@@ -352,6 +359,10 @@
                 <button type="button" class="chip" data-value="melet">Melet</button>
                 <button type="button" class="chip" data-value="kaget_o">Kaget O</button>
                 <button type="button" class="chip" data-value="sedih">Sedih</button>
+                <button type="button" class="chip" data-value="kucing_w">Kucing</button>
+                <button type="button" class="chip" data-value="datar">Datar</button>
+                <button type="button" class="chip" data-value="geram">Geram</button>
+                <button type="button" class="chip" data-value="siul">Siul</button>
               </div>
             </section>
 
@@ -424,11 +435,14 @@
               <div class="sub-label">Emote Storytelling Video</div>
               <div class="choice-grid cols-3" data-choice="faceEmote">
                 <button type="button" class="chip" data-value="none">Tanpa</button>
-                <button type="button" class="chip" data-value="sweat">Keringat 💧</button>
-                <button type="button" class="chip" data-value="vein">Marah 💢</button>
+                <button type="button" class="chip" data-value="sweat">Keringat</button>
+                <button type="button" class="chip" data-value="vein">Marah</button>
                 <button type="button" class="chip" data-value="tears">Air Mata</button>
                 <button type="button" class="chip" data-value="pout">Cemberut</button>
                 <button type="button" class="chip" data-value="shine">Kilau Anime</button>
+                <button type="button" class="chip" data-value="blush_lines">Rona Garis</button>
+                <button type="button" class="chip" data-value="gloom">Suram</button>
+                <button type="button" class="chip" data-value="sparkle">Binar</button>
               </div>
 
               <div class="slider-control">
@@ -465,7 +479,7 @@
         <div role="tabpanel" id="panel-rambut" aria-labelledby="tab-rambut" hidden="until-found">
           <div class="panel-scroll">
             <section class="section-card">
-              <h2 class="section-title">15 Gaya Rambut</h2>
+              <h2 class="section-title">24 Gaya Rambut</h2>
               <div class="choice-grid cols-3" data-choice="hairStyle" data-rebake="true">
                 <button type="button" class="chip" data-value="poni">Poni Acak</button>
                 <button type="button" class="chip" data-value="pendek">Pendek</button>
@@ -482,6 +496,15 @@
                 <button type="button" class="chip" data-value="gondrong">Gondrong</button>
                 <button type="button" class="chip" data-value="belah_samping">Formal</button>
                 <button type="button" class="chip" data-value="botak">Plontos</button>
+                <button type="button" class="chip" data-value="mullet">Mullet</button>
+                <button type="button" class="chip" data-value="mohawk">Mohawk</button>
+                <button type="button" class="chip" data-value="pompadour">Pompadour</button>
+                <button type="button" class="chip" data-value="koma">Comma Korea</button>
+                <button type="button" class="chip" data-value="cepak">Cepak Fade</button>
+                <button type="button" class="chip" data-value="panjang_lurus">Panjang Lurus</button>
+                <button type="button" class="chip" data-value="kuncir_samping">Kuncir Samping</button>
+                <button type="button" class="chip" data-value="kepang_satu">Kepang Satu</button>
+                <button type="button" class="chip" data-value="ikal">Ikal</button>
               </div>
 
               <div class="color-control" data-color="hair" data-swatches="hair">
@@ -508,6 +531,10 @@
                 <button type="button" class="chip" data-value="bergo">Bergo</button>
                 <button type="button" class="chip" data-value="pashmina">Pashmina</button>
                 <button type="button" class="chip" data-value="syari">Syar'i</button>
+                <button type="button" class="chip" data-value="segi_empat">Segi Empat</button>
+                <button type="button" class="chip" data-value="turban">Turban</button>
+                <button type="button" class="chip" data-value="sport">Sport</button>
+                <button type="button" class="chip" data-value="niqab">Cadar</button>
               </div>
               <label class="mini-color single" for="c-hijabColor">
                 <span>Warna Hijab</span>
@@ -533,6 +560,12 @@
                 <button type="button" class="chip" data-value="jerami">Jerami</button>
                 <button type="button" class="chip" data-value="astronot">Astronot</button>
                 <button type="button" class="chip" data-value="baret">Baret</button>
+                <button type="button" class="chip" data-value="bucket">Bucket Hat</button>
+                <button type="button" class="chip" data-value="koboi">Topi Koboi</button>
+                <button type="button" class="chip" data-value="fedora">Fedora</button>
+                <button type="button" class="chip" data-value="ikat_kepala">Ikat Kepala</button>
+                <button type="button" class="chip" data-value="blangkon">Blangkon</button>
+                <button type="button" class="chip" data-value="penyihir">Penyihir</button>
               </div>
               <div class="color-pair">
                 <label class="mini-color" for="c-hatColor"><span>Warna Topi</span><input type="color" id="c-hatColor" data-bind="hatColor"></label>
@@ -553,6 +586,8 @@
                 <button type="button" class="chip" data-value="hoodie">Hoodie</button>
                 <button type="button" class="chip" data-value="varsity">Jaket Varsity</button>
                 <button type="button" class="chip" data-value="lengan_panjang">Lengan Panjang</button>
+                <button type="button" class="chip" data-value="kemeja">Kemeja Kerah</button>
+                <button type="button" class="chip" data-value="turtleneck">Turtleneck</button>
               </div>
 
               <div class="sub-label">Luaran (Outer Layer)</div>
@@ -565,10 +600,14 @@
                 <button type="button" class="chip" data-value="jaket_kulit">Kulit</button>
                 <button type="button" class="chip" data-value="kardigan">Kardigan</button>
                 <button type="button" class="chip" data-value="apron">Apron</button>
+                <button type="button" class="chip" data-value="puffer">Puffer</button>
+                <button type="button" class="chip" data-value="trench">Trench</button>
+                <button type="button" class="chip" data-value="kimono">Kimono</button>
+                <button type="button" class="chip" data-value="rompi_rajut">Rajut V</button>
               </div>
 
               <div class="sub-label">Kostum Profesi & Seragam</div>
-              <div class="choice-grid cols-4" data-choice="costume">
+              <div class="choice-grid cols-4" data-choice="costume" data-rebake="true">
                 <button type="button" class="chip" data-value="none">Normal</button>
                 <button type="button" class="chip" data-value="seragam_sd">SD</button>
                 <button type="button" class="chip" data-value="seragam_smp">SMP</button>
@@ -577,6 +616,10 @@
                 <button type="button" class="chip" data-value="koko">Baju Koko</button>
                 <button type="button" class="chip" data-value="astronot">Astronot</button>
                 <button type="button" class="chip" data-value="armor">Armor</button>
+                <button type="button" class="chip" data-value="polisi">Polisi</button>
+                <button type="button" class="chip" data-value="koki">Koki</button>
+                <button type="button" class="chip" data-value="olahraga">Olahraga</button>
+                <button type="button" class="chip" data-value="ojol">Jaket Ojol</button>
               </div>
 
               <div class="color-control" data-color="shirt" data-swatches="vibrant">
@@ -600,6 +643,9 @@
                 <button type="button" class="chip" data-value="colorblock">Color Block</button>
                 <button type="button" class="chip" data-value="checker">Checker</button>
                 <button type="button" class="chip" data-value="polkadot">Polkadot</button>
+                <button type="button" class="chip" data-value="flanel_kotak">Kotak Flanel</button>
+                <button type="button" class="chip" data-value="camo">Camo Loreng</button>
+                <button type="button" class="chip" data-value="gradasi">Gradasi</button>
               </div>
             </section>
 
@@ -621,7 +667,10 @@
                 <button type="button" class="chip" data-value="petir">Petir</button>
                 <button type="button" class="chip" data-value="hati">Hati</button>
                 <button type="button" class="chip" data-value="mahkota">Mahkota</button>
-                <button type="button" class="chip" data-value="api">Api 🔥</button>
+                <button type="button" class="chip" data-value="api">Api</button>
+                <button type="button" class="chip" data-value="roket">Roket</button>
+                <button type="button" class="chip" data-value="musik">Musik</button>
+                <button type="button" class="chip" data-value="tengkorak">Tengkorak</button>
               </div>
 
               <div class="color-pair">
@@ -656,6 +705,9 @@
                 <button type="button" class="chip" data-value="sarung">Sarung</button>
                 <button type="button" class="chip" data-value="jeans_sobek">Jeans Sobek</button>
                 <button type="button" class="chip" data-value="celana_kulot">Kulot Baggy</button>
+                <button type="button" class="chip" data-value="rok_panjang">Rok Panjang</button>
+                <button type="button" class="chip" data-value="chino">Chino Lipat</button>
+                <button type="button" class="chip" data-value="jogger">Jogger</button>
               </div>
 
               <div class="sub-label">Model Sepatu / Alas Kaki</div>
@@ -666,6 +718,9 @@
                 <button type="button" class="chip" data-value="sandal">Sandal</button>
                 <button type="button" class="chip" data-value="rollerblades">Sepatu Roda</button>
                 <button type="button" class="chip" data-value="telanjang">Telanjang</button>
+                <button type="button" class="chip" data-value="mary_jane">Mary Jane</button>
+                <button type="button" class="chip" data-value="loafers">Loafers</button>
+                <button type="button" class="chip" data-value="sandal_jepit">Sandal Jepit</button>
               </div>
 
               <div class="color-pair">
@@ -689,6 +744,12 @@
                 <button type="button" class="chip" data-value="none">Tanpa HP</button>
                 <button type="button" class="chip" data-value="klasik">Klasik</button>
                 <button type="button" class="chip" data-value="cat_ear">Cat-Ear</button>
+                <button type="button" class="chip" data-value="bunny_ear">Bunny-Ear</button>
+                <button type="button" class="chip" data-value="headset_mic">Headset Mic</button>
+                <button type="button" class="chip" data-value="retro">Retro 80s</button>
+                <button type="button" class="chip" data-value="cyber">Cyber LED</button>
+                <button type="button" class="chip" data-value="earbud">Earbud TWS</button>
+                <button type="button" class="chip" data-value="leher">Di Leher</button>
               </div>
               <div class="color-pair">
                 <label class="mini-color" for="c-hpBody"><span>Bodi HP</span><input type="color" id="c-hpBody" data-bind="hpBody"></label>
@@ -703,6 +764,9 @@
                 <button type="button" class="chip" data-value="hitam">Hitam</button>
                 <button type="button" class="chip" data-value="visor">Cyber Visor</button>
                 <button type="button" class="chip" data-value="monocle">Monocle</button>
+                <button type="button" class="chip" data-value="cat_eye">Cat-Eye</button>
+                <button type="button" class="chip" data-value="goggles">Goggles</button>
+                <button type="button" class="chip" data-value="dahi">Di Dahi</button>
               </div>
               <div class="color-pair">
                 <label class="mini-color" for="c-glassesColor"><span>Bingkai</span><input type="color" id="c-glassesColor" data-bind="glassesColor"></label>
@@ -755,6 +819,9 @@
                 <button type="button" class="chip" data-value="ekor_naga">Ekor Naga</button>
                 <button type="button" class="chip" data-value="perisai">Perisai</button>
                 <button type="button" class="chip" data-value="ekor_rubah">Ekor Rubah</button>
+                <button type="button" class="chip" data-value="tas_selempang">Selempang</button>
+                <button type="button" class="chip" data-value="tabung_oksigen">Tabung O2</button>
+                <button type="button" class="chip" data-value="sayap_malaikat">Sayap Besar</button>
               </div>
               <div class="color-pair">
                 <label class="mini-color" for="c-backColor"><span>Utama</span><input type="color" id="c-backColor" data-bind="backColor"></label>
@@ -778,9 +845,12 @@
                 <button type="button" class="chip" data-value="kamera">Kamera Vlog</button>
                 <button type="button" class="chip" data-value="kopi">Kopi</button>
                 <button type="button" class="chip" data-value="koper">Koper</button>
-                <button type="button" class="chip" data-value="senter">Senter 💡</button>
+                <button type="button" class="chip" data-value="senter">Senter</button>
                 <button type="button" class="chip" data-value="palu">Palu</button>
                 <button type="button" class="chip" data-value="signboard">Papan Teks</button>
+                <button type="button" class="chip" data-value="payung">Payung</button>
+                <button type="button" class="chip" data-value="tote_bag">Tote Bag</button>
+                <button type="button" class="chip" data-value="piala">Piala</button>
               </div>
 
               <div class="sub-label">Tangan Kiri</div>
@@ -797,28 +867,36 @@
                 <button type="button" class="chip" data-value="kamera">Kamera Vlog</button>
                 <button type="button" class="chip" data-value="kopi">Kopi</button>
                 <button type="button" class="chip" data-value="koper">Koper</button>
-                <button type="button" class="chip" data-value="senter">Senter 💡</button>
+                <button type="button" class="chip" data-value="senter">Senter</button>
                 <button type="button" class="chip" data-value="palu">Palu</button>
                 <button type="button" class="chip" data-value="signboard">Papan Teks</button>
+                <button type="button" class="chip" data-value="payung">Payung</button>
+                <button type="button" class="chip" data-value="tote_bag">Tote Bag</button>
+                <button type="button" class="chip" data-value="piala">Piala</button>
               </div>
 
-              <div class="text-pair">
-                <label class="mini-color" for="c-propColor"><span>Aksen Prop</span><input type="color" id="c-propColor" data-bind="propColor"></label>
-                <label class="field-box" for="i-signText"><span>Teks Papan</span><input type="text" id="i-signText" data-bind="signText" maxlength="18" placeholder="SUBSCRIBE!"></label>
-              </div>
+              <label class="mini-color single" for="c-propColor"><span>Aksen Prop</span><input type="color" id="c-propColor" data-bind="propColor"></label>
+              <label class="field-box" for="i-signText">
+                <span>Teks Papan (Bisa Multi-Baris)</span>
+                <textarea id="i-signText" data-bind="signText" rows="2" maxlength="60" placeholder="SUBSCRIBE!&#10;Tulis hingga 4 baris"></textarea>
+              </label>
             </section>
 
             <section class="section-card">
               <h2 class="section-title">Efek VFX di Atas Kepala</h2>
               <div class="choice-grid cols-4" data-choice="vfx">
                 <button type="button" class="chip" data-value="none">Tanpa</button>
-                <button type="button" class="chip" data-value="idea">Ide 💡</button>
-                <button type="button" class="chip" data-value="question">Tanya ?</button>
-                <button type="button" class="chip" data-value="exclaim">Seru !</button>
+                <button type="button" class="chip" data-value="idea">Ide</button>
+                <button type="button" class="chip" data-value="question">Tanya</button>
+                <button type="button" class="chip" data-value="exclaim">Seru</button>
                 <button type="button" class="chip" data-value="loading">Loading</button>
-                <button type="button" class="chip" data-value="stars">Bintang ★</button>
-                <button type="button" class="chip" data-value="fire">Api 🔥</button>
-                <button type="button" class="chip" data-value="hati">Hati ❤</button>
+                <button type="button" class="chip" data-value="stars">Bintang</button>
+                <button type="button" class="chip" data-value="fire">Api</button>
+                <button type="button" class="chip" data-value="hati">Hati</button>
+                <button type="button" class="chip" data-value="music">Musik</button>
+                <button type="button" class="chip" data-value="zzz">Tidur Zzz</button>
+                <button type="button" class="chip" data-value="badai">Badai</button>
+                <button type="button" class="chip" data-value="halo">Halo</button>
               </div>
             </section>
 
@@ -937,7 +1015,7 @@
                 <button type="button" class="chip" data-value="point">Menunjuk</button>
                 <button type="button" class="chip" data-value="nod">Mengangguk</button>
                 <button type="button" class="chip" data-value="shake_head">Menggeleng</button>
-                <button type="button" class="chip" data-value="shock">Kaget!</button>
+                <button type="button" class="chip" data-value="shock">Kaget</button>
                 <button type="button" class="chip" data-value="sad">Sedih</button>
                 <button type="button" class="chip" data-value="laugh">Tertawa</button>
                 <button type="button" class="chip" data-value="scroll_phone">Main HP</button>
@@ -1111,7 +1189,7 @@
     <div class="cp-hex-row">
       <label class="cp-hex-box" for="cp-hex-input">
         <span>HEX</span>
-        <input type="text" id="cp-hex-input" maxlength="7" spellcheck="false" autocomplete="off" value="#14B8B2">
+        <input type="text" id="cp-hex-input" size="7" maxlength="7" spellcheck="false" autocomplete="off" value="#14B8B2">
       </label>
       <button type="button" class="icon-btn cp-eyedropper" id="cp-eyedropper" title="Ambil warna dari layar" aria-label="Ambil warna dari layar" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
