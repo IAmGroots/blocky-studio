@@ -1,0 +1,1033 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blocky-character-studio.local/character.schema.json",
+  "title": "Blocky Character Studio 3D — Character & Episode Cast Schema",
+  "description": "Official JSON contract for creating validated Blocky 3D characters and episode-cast.json bundles for Three.js video production and Blender export.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/CharacterConfig"
+    },
+    {
+      "$ref": "#/$defs/EpisodeCast"
+    }
+  ],
+  "$defs": {
+    "CharacterConfig": {
+      "type": "object",
+      "description": "Single Blocky 3D character configuration (~2 KB JSON). Any omitted fields fall back to DEFAULT_CONFIG.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "Karakter #11",
+          "description": "Display name of the character (max 28 chars).",
+          "maxLength": 28
+        },
+        "seed": {
+          "type": "integer",
+          "default": 11,
+          "description": "Deterministic integer seed for eye blinking & procedural details.",
+          "minimum": 0,
+          "maximum": 999999
+        },
+        "rigMode": {
+          "type": "string",
+          "default": "r15",
+          "description": "Joint rig type: r15 (articulated elbows & knees, recommended) or r6 (classic stiff limbs).",
+          "enum": [
+            "r15",
+            "r6"
+          ]
+        },
+        "lod": {
+          "type": "string",
+          "default": "medium",
+          "description": "Geometry polygon detail: video (lightest for crowds), medium (default hero), high (close-up).",
+          "enum": [
+            "video",
+            "medium",
+            "high"
+          ]
+        },
+        "heightScale": {
+          "type": "number",
+          "default": 1,
+          "description": "Overall height multiplier (0.72–1.22).",
+          "minimum": 0.72,
+          "maximum": 1.22
+        },
+        "widthScale": {
+          "type": "number",
+          "default": 1,
+          "description": "Torso/shoulder width multiplier (0.78–1.28).",
+          "minimum": 0.78,
+          "maximum": 1.28
+        },
+        "headScale": {
+          "type": "number",
+          "default": 1,
+          "description": "Chibi head scale multiplier (0.78–1.30).",
+          "minimum": 0.78,
+          "maximum": 1.3
+        },
+        "limbLength": {
+          "type": "number",
+          "default": 1,
+          "description": "Arm and leg length multiplier (0.80–1.20).",
+          "minimum": 0.8,
+          "maximum": 1.2
+        },
+        "headShape": {
+          "type": "string",
+          "default": "blocky",
+          "description": "3D head silhouette style.",
+          "enum": [
+            "blocky",
+            "silinder",
+            "kotak",
+            "chibi"
+          ]
+        },
+        "earStyle": {
+          "type": "string",
+          "default": "none",
+          "description": "3D ears or robot antennas.",
+          "enum": [
+            "none",
+            "manusia",
+            "elf",
+            "kucing",
+            "kelinci",
+            "antena"
+          ]
+        },
+        "handShape": {
+          "type": "string",
+          "default": "blocky",
+          "description": "3D hand geometry (blocky, cgrip, or jari).",
+          "enum": [
+            "blocky",
+            "cgrip",
+            "jari"
+          ]
+        },
+        "skin": {
+          "type": "string",
+          "default": "#f4b78f",
+          "description": "Skin base hex color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "eyeShape": {
+          "type": "string",
+          "default": "bulat",
+          "description": "Eye drawing style on face canvas.",
+          "enum": [
+            "bulat",
+            "anime",
+            "sipit",
+            "titik",
+            "led",
+            "bintang",
+            "ketawa",
+            "kedip"
+          ]
+        },
+        "eyeColor": {
+          "type": "string",
+          "default": "#5a2f1d",
+          "description": "Primary/left eye iris color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "heterochromia": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable distinct right eye iris color."
+        },
+        "eyeColorR": {
+          "type": "string",
+          "default": "#2563eb",
+          "description": "Right eye iris color when heterochromia is true (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "browStyle": {
+          "type": "string",
+          "default": "normal",
+          "description": "Eyebrow shape & mood.",
+          "enum": [
+            "normal",
+            "tebal",
+            "tipis",
+            "galak",
+            "sedih",
+            "terkejut"
+          ]
+        },
+        "mouthShape": {
+          "type": "string",
+          "default": "antusias",
+          "description": "Default expression mouth shape (used when viseme is auto).",
+          "enum": [
+            "antusias",
+            "senyum",
+            "smirk",
+            "ketawa",
+            "marah",
+            "melet",
+            "kaget_o",
+            "sedih"
+          ]
+        },
+        "viseme": {
+          "type": "string",
+          "default": "auto",
+          "description": "Lip-sync phoneme mouth override (auto uses mouthShape).",
+          "enum": [
+            "auto",
+            "rest",
+            "A",
+            "I",
+            "U",
+            "E",
+            "O",
+            "MBP",
+            "FV",
+            "L",
+            "SZ",
+            "WQ"
+          ]
+        },
+        "eyelashes": {
+          "type": "string",
+          "default": "none",
+          "description": "Eyelash thickness.",
+          "enum": [
+            "none",
+            "halus",
+            "tebal"
+          ]
+        },
+        "eyeBags": {
+          "type": "boolean",
+          "default": false,
+          "description": "Tired/sleepy under-eye lines."
+        },
+        "facialHair": {
+          "type": "string",
+          "default": "none",
+          "description": "Mustache / beard style.",
+          "enum": [
+            "none",
+            "kumis",
+            "janggut",
+            "brewok"
+          ]
+        },
+        "mole": {
+          "type": "boolean",
+          "default": false,
+          "description": "Small beauty mark near cheek/mouth."
+        },
+        "scar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Anime cheek scar."
+        },
+        "facePaint": {
+          "type": "string",
+          "default": "none",
+          "description": "Sport under-eye stripes or tribal cheek paint.",
+          "enum": [
+            "none",
+            "sport",
+            "tribal"
+          ]
+        },
+        "blushColor": {
+          "type": "string",
+          "default": "#eb5a5a",
+          "description": "Cheek blush tint (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "blushIntensity": {
+          "type": "integer",
+          "default": 35,
+          "description": "Cheek blush opacity percentage (0–100).",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "freckles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Cute nose/cheek freckles."
+        },
+        "bandaid": {
+          "type": "string",
+          "default": "none",
+          "description": "Adhesive bandage on cheek or nose.",
+          "enum": [
+            "none",
+            "pipi",
+            "hidung"
+          ]
+        },
+        "faceEmote": {
+          "type": "string",
+          "default": "none",
+          "description": "2D storytelling comic emote painted on face.",
+          "enum": [
+            "none",
+            "sweat",
+            "vein",
+            "tears",
+            "pout",
+            "shine"
+          ]
+        },
+        "hairStyle": {
+          "type": "string",
+          "default": "poni",
+          "description": "15 3D hairstyle geometries (hidden when hijab/hood_up/helm_motor is worn).",
+          "enum": [
+            "poni",
+            "pendek",
+            "spiky",
+            "belah_tengah",
+            "bob",
+            "ponytail",
+            "twintails",
+            "afro",
+            "cepol",
+            "double_buns",
+            "kepang",
+            "undercut",
+            "gondrong",
+            "belah_samping",
+            "botak"
+          ]
+        },
+        "hair": {
+          "type": "string",
+          "default": "#1b1820",
+          "description": "Primary hair color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hairTwoTone": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable secondary highlight hair tips."
+        },
+        "hairHighlight": {
+          "type": "string",
+          "default": "#14b8b2",
+          "description": "Two-tone hair tip highlight color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hijab": {
+          "type": "string",
+          "default": "none",
+          "description": "3D open-front hijab style (bergo & pashmina auto-tuck neatly inside open outer jackets).",
+          "enum": [
+            "none",
+            "bergo",
+            "pashmina",
+            "syari"
+          ]
+        },
+        "hijabColor": {
+          "type": "string",
+          "default": "#1e293b",
+          "description": "Hijab fabric color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hat": {
+          "type": "string",
+          "default": "none",
+          "description": "Headwear / helmet style.",
+          "enum": [
+            "none",
+            "cap_depan",
+            "cap_balik",
+            "beanie",
+            "mahkota",
+            "hood_up",
+            "helm_proyek",
+            "helm_motor",
+            "peci",
+            "wisuda",
+            "koki",
+            "polisi",
+            "jerami",
+            "astronot",
+            "baret"
+          ]
+        },
+        "hatColor": {
+          "type": "string",
+          "default": "#202c55",
+          "description": "Primary headwear color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hatAccent": {
+          "type": "string",
+          "default": "#ffc41f",
+          "description": "Headwear accent / brim / gem color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "topStyle": {
+          "type": "string",
+          "default": "kaos",
+          "description": "Base shirt cut (kaos, hoodie, varsity, lengan_panjang).",
+          "enum": [
+            "kaos",
+            "hoodie",
+            "varsity",
+            "lengan_panjang"
+          ]
+        },
+        "outerLayer": {
+          "type": "string",
+          "default": "none",
+          "description": "Layered outer jacket / vest / apron over base shirt.",
+          "enum": [
+            "none",
+            "blazer",
+            "jas_lab",
+            "flanel",
+            "rompi",
+            "jaket_kulit",
+            "kardigan",
+            "apron"
+          ]
+        },
+        "outerColor": {
+          "type": "string",
+          "default": "#1e293b",
+          "description": "Outer layer fabric color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "costume": {
+          "type": "string",
+          "default": "none",
+          "description": "Themed Indonesian school uniforms, batik, koko, astronaut, or armor.",
+          "enum": [
+            "none",
+            "seragam_sd",
+            "seragam_smp",
+            "seragam_sma",
+            "batik",
+            "koko",
+            "astronot",
+            "armor"
+          ]
+        },
+        "shirt": {
+          "type": "string",
+          "default": "#14b8b2",
+          "description": "Primary shirt color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pattern": {
+          "type": "string",
+          "default": "polos",
+          "description": "2D fabric pattern printed on shirt (used when costume is none).",
+          "enum": [
+            "polos",
+            "garis_h",
+            "garis_v",
+            "colorblock",
+            "checker",
+            "polkadot"
+          ]
+        },
+        "patternColor": {
+          "type": "string",
+          "default": "#0c7c79",
+          "description": "Secondary pattern / batik / accent color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "num": {
+          "type": "string",
+          "default": "11",
+          "description": "Short jersey number or code printed on chest/back (max 4 chars, empty to hide).",
+          "maxLength": 4
+        },
+        "backText": {
+          "type": "string",
+          "default": "BLOCKY",
+          "description": "Uppercase label printed above back number (max 10 chars).",
+          "maxLength": 10
+        },
+        "showBackPrint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Toggle back text & number print."
+        },
+        "numColor": {
+          "type": "string",
+          "default": "#ffffff",
+          "description": "Chest/back text & icon fill color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "numOutline": {
+          "type": "string",
+          "default": "#17264f",
+          "description": "Chest/back text & icon outline color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "chestIcon": {
+          "type": "string",
+          "default": "none",
+          "description": "2D emblem icon drawn on chest.",
+          "enum": [
+            "none",
+            "bintang",
+            "petir",
+            "hati",
+            "mahkota",
+            "api"
+          ]
+        },
+        "customLogo": {
+          "type": "string",
+          "default": "",
+          "description": "Optional data:image/... DataURL logo stamped on shirt."
+        },
+        "logoTarget": {
+          "type": "string",
+          "default": "dada",
+          "description": "Placement of customLogo (dada, punggung, keduanya).",
+          "enum": [
+            "dada",
+            "punggung",
+            "keduanya"
+          ]
+        },
+        "bottomStyle": {
+          "type": "string",
+          "default": "panjang",
+          "description": "Pants, shorts, cargo, pleated skirt, training, overall, sarung, ripped jeans, or culottes.",
+          "enum": [
+            "panjang",
+            "pendek",
+            "cargo",
+            "rok",
+            "training",
+            "overall",
+            "sarung",
+            "jeans_sobek",
+            "celana_kulot"
+          ]
+        },
+        "pants": {
+          "type": "string",
+          "default": "#202c55",
+          "description": "Pants / skirt / sarung primary color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "socksColor": {
+          "type": "string",
+          "default": "#f2f0ea",
+          "description": "Socks color visible with shorts/skirt (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "shoeStyle": {
+          "type": "string",
+          "default": "sneakers",
+          "description": "Footwear 3D geometry.",
+          "enum": [
+            "sneakers",
+            "boots",
+            "pantofel",
+            "sandal",
+            "rollerblades",
+            "telanjang"
+          ]
+        },
+        "shoe": {
+          "type": "string",
+          "default": "#f2f0ea",
+          "description": "Shoe upper color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "sole": {
+          "type": "string",
+          "default": "#bfc3c8",
+          "description": "Shoe sole color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "laces": {
+          "type": "string",
+          "default": "#bfc3c8",
+          "description": "Shoe laces color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "shoeStripe": {
+          "type": "string",
+          "default": "#14b8b2",
+          "description": "Shoe side stripe / rollerblade wheel / sock stripe color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hpStyle": {
+          "type": "string",
+          "default": "klasik",
+          "description": "Over-ear headphones style.",
+          "enum": [
+            "none",
+            "klasik",
+            "cat_ear"
+          ]
+        },
+        "hpBody": {
+          "type": "string",
+          "default": "#14141a",
+          "description": "Headphone body color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hpAccent": {
+          "type": "string",
+          "default": "#ffc41f",
+          "description": "Headphone accent ring / ear glow color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "glasses": {
+          "type": "string",
+          "default": "none",
+          "description": "Eyewear / visor / monocle style.",
+          "enum": [
+            "none",
+            "bulat",
+            "kotak",
+            "hitam",
+            "visor",
+            "monocle"
+          ]
+        },
+        "glassesColor": {
+          "type": "string",
+          "default": "#1b1f2a",
+          "description": "Eyewear frame or cyber visor glow color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "mask": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wear street face mask over lower face."
+        },
+        "maskColor": {
+          "type": "string",
+          "default": "#1e2433",
+          "description": "Face mask color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "neckAcc": {
+          "type": "string",
+          "default": "none",
+          "description": "Neck accessory (tie, bow tie, scarf, necklace, lanyard, stethoscope, bandana, neck camera).",
+          "enum": [
+            "none",
+            "dasi",
+            "dasi_kupu",
+            "syal",
+            "kalung",
+            "lanyard",
+            "stetoskop",
+            "bandana",
+            "kamera_kalung"
+          ]
+        },
+        "neckColor": {
+          "type": "string",
+          "default": "#dc2626",
+          "description": "Neck accessory primary color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "wristAcc": {
+          "type": "string",
+          "default": "none",
+          "description": "Wrist / hand accessory (smartwatch, bracelets, gloves, fingerless, bandage).",
+          "enum": [
+            "none",
+            "jam",
+            "gelang",
+            "sarung_tangan",
+            "fingerless",
+            "perban"
+          ]
+        },
+        "wristColor": {
+          "type": "string",
+          "default": "#1e2433",
+          "description": "Wrist accessory color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "belt": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wear waist belt with gold buckle."
+        },
+        "backAcc": {
+          "type": "string",
+          "default": "none",
+          "description": "Back accessory or animated spring tail.",
+          "enum": [
+            "none",
+            "ransel",
+            "jubah",
+            "sayap",
+            "skateboard",
+            "gitar",
+            "jetpack",
+            "quiver",
+            "ekor_kucing",
+            "ekor_naga",
+            "perisai",
+            "ekor_rubah"
+          ]
+        },
+        "backColor": {
+          "type": "string",
+          "default": "#25315a",
+          "description": "Back accessory / tail primary color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "backAccent": {
+          "type": "string",
+          "default": "#ffc41f",
+          "description": "Back accessory / tail accent color (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "rightProp": {
+          "type": "string",
+          "default": "none",
+          "description": "Built-in 3D prop held in right hand.",
+          "enum": [
+            "none",
+            "mikrofon",
+            "gamepad",
+            "pedang",
+            "boba",
+            "hp",
+            "laptop",
+            "buku",
+            "pointer",
+            "kamera",
+            "kopi",
+            "koper",
+            "senter",
+            "palu",
+            "signboard"
+          ]
+        },
+        "leftProp": {
+          "type": "string",
+          "default": "none",
+          "description": "Built-in 3D prop held in left hand.",
+          "enum": [
+            "none",
+            "mikrofon",
+            "gamepad",
+            "pedang",
+            "boba",
+            "hp",
+            "laptop",
+            "buku",
+            "pointer",
+            "kamera",
+            "kopi",
+            "koper",
+            "senter",
+            "palu",
+            "signboard"
+          ]
+        },
+        "propColor": {
+          "type": "string",
+          "default": "#14b8b2",
+          "description": "Accent color applied to held props & signboard border (#RRGGBB).",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "signText": {
+          "type": "string",
+          "default": "SUBSCRIBE!",
+          "description": "Custom text rendered on signboard prop (max 18 chars).",
+          "maxLength": 18
+        },
+        "vfx": {
+          "type": "string",
+          "default": "none",
+          "description": "Animated 3D storytelling VFX floating above head.",
+          "enum": [
+            "none",
+            "idea",
+            "question",
+            "exclaim",
+            "loading",
+            "stars",
+            "fire",
+            "hati"
+          ]
+        },
+        "pose": {
+          "type": "string",
+          "default": "dinamis",
+          "description": "Base resting pose blended with non-override animations.",
+          "enum": [
+            "dinamis",
+            "santai",
+            "hore",
+            "lompat",
+            "lari",
+            "duduk",
+            "peace",
+            "silang_tangan"
+          ]
+        },
+        "anim": {
+          "type": "string",
+          "default": "idle",
+          "description": "Deterministic looping Three.js video actor animation.",
+          "enum": [
+            "diam",
+            "idle",
+            "walk",
+            "walk_fast",
+            "run",
+            "sit_chair",
+            "sit_type",
+            "talk_1",
+            "talk_2",
+            "talk_3",
+            "point",
+            "nod",
+            "shake_head",
+            "shock",
+            "sad",
+            "laugh",
+            "scroll_phone",
+            "melambai",
+            "joget",
+            "tepuk_tangan",
+            "tidur"
+          ]
+        },
+        "lookMode": {
+          "type": "string",
+          "default": "free",
+          "description": "Default studio eye/head look-at mode.",
+          "enum": [
+            "free",
+            "camera",
+            "cursor"
+          ]
+        },
+        "headYaw": {
+          "type": "number",
+          "default": 0,
+          "description": "Manual head left/right turn angle in degrees (-45..45).",
+          "minimum": -45,
+          "maximum": 45
+        },
+        "headPitch": {
+          "type": "number",
+          "default": 0,
+          "description": "Manual head up/down nod angle in degrees (-30..30).",
+          "minimum": -30,
+          "maximum": 30
+        },
+        "headTilt": {
+          "type": "number",
+          "default": 0,
+          "description": "Manual head side tilt angle in degrees (-25..25).",
+          "minimum": -25,
+          "maximum": 25
+        },
+        "leftArmOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "Manual left arm elevation offset in degrees (-90..90).",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "rightArmOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "Manual right arm elevation offset in degrees (-90..90).",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "autoBlink": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable deterministic automatic eye blinking."
+        },
+        "autoRotate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Auto-spin character 360 degrees in Studio preview."
+        },
+        "lighting": {
+          "type": "string",
+          "default": "studio",
+          "description": "Studio lighting mood preset.",
+          "enum": [
+            "studio",
+            "cyberpunk",
+            "senja",
+            "dramatis"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "default": "studio",
+          "description": "Studio background / podium / green screen preset.",
+          "enum": [
+            "studio",
+            "dark",
+            "light",
+            "podium",
+            "greenscreen",
+            "transparan"
+          ]
+        },
+        "finish": {
+          "type": "string",
+          "default": "matte",
+          "description": "Material shader style (matte, vinyl, neon, toon, clay, voxel).",
+          "enum": [
+            "matte",
+            "vinyl",
+            "neon",
+            "toon",
+            "clay",
+            "voxel"
+          ]
+        },
+        "outlineWidth": {
+          "type": "number",
+          "default": 0.035,
+          "description": "Inverted-hull outline thickness when finish is toon (0.01–0.08).",
+          "minimum": 0.01,
+          "maximum": 0.08
+        },
+        "orbitMode": {
+          "type": "string",
+          "default": "camera",
+          "description": "Mouse drag mode in Studio preview.",
+          "enum": [
+            "camera",
+            "turntable"
+          ]
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Optional external custom .GLB 3D props mounted to actor.sockets via actor.loadAttachments().",
+          "default": [],
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "socket",
+              "glb"
+            ],
+            "properties": {
+              "socket": {
+                "type": "string",
+                "enum": [
+                  "rightHand",
+                  "leftHand",
+                  "headTop",
+                  "face",
+                  "neck",
+                  "chest",
+                  "back",
+                  "waist",
+                  "overhead"
+                ],
+                "description": "Target attachment socket on actor.sockets."
+              },
+              "glb": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "Relative path or URL to external .glb/.gltf prop file."
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 48,
+                "default": "",
+                "description": "Optional human-readable label for the prop."
+              },
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "default": [
+                  0,
+                  0,
+                  0
+                ],
+                "description": "Local [x, y, z] offset in socket space."
+              },
+              "rotDeg": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "default": [
+                  0,
+                  0,
+                  0
+                ],
+                "description": "Local [rx, ry, rz] Euler rotation in degrees."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 10,
+                "default": 1,
+                "description": "Uniform scale multiplier."
+              },
+              "normalize": {
+                "type": "boolean",
+                "default": true,
+                "description": "Auto-normalize bounding box max dimension to 1.05 studio units."
+              }
+            }
+          }
+        }
+      }
+    },
+    "EpisodeCast": {
+      "type": "object",
+      "description": "Multi-character episode cast bundle (episode-cast.json).",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "cast"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cast": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/CharacterConfig"
+          }
+        }
+      }
+    }
+  }
+}
