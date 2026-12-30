@@ -748,6 +748,18 @@
       : (!useHijab && Math.random() < 0.22 ? pick(['earbud', 'leher']) : 'none');
     const numVal = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
     const facePreset = pick(Object.values(FACE_PRESETS));
+    const topStyle = pick(['kaos', 'hoodie', 'varsity', 'lengan_panjang', 'kemeja', 'turtleneck']);
+    const outerLayer = Math.random() < 0.38
+      ? pick(['blazer', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'puffer', 'trench', 'kimono', 'rompi_rajut'])
+      : 'none';
+    const isCasualTop = ['kaos', 'hoodie', 'varsity', 'lengan_panjang'].includes(topStyle);
+    const isFormalOuter = ['blazer', 'jas_lab', 'trench', 'rompi_rajut', 'apron', 'kimono'].includes(outerLayer);
+    const canJerseyPrint = isCasualTop && !isFormalOuter;
+    const showNum = canJerseyPrint && Math.random() < 0.25;
+    const showBackPrint = showNum && Math.random() < 0.7;
+    const chestIcon = !showNum && canJerseyPrint && Math.random() < 0.30
+      ? pick(['bintang', 'petir', 'hati', 'mahkota', 'api', 'roket', 'musik', 'tengkorak'])
+      : 'none';
 
     return {
       ...DEFAULT_CONFIG,
@@ -791,19 +803,19 @@
       hatColor: pal.pants,
       hatAccent: pal.accent,
 
-      topStyle: pick(['kaos', 'hoodie', 'varsity', 'lengan_panjang', 'kemeja', 'turtleneck']),
-      outerLayer: Math.random() < 0.38 ? pick(['blazer', 'flanel', 'rompi', 'jaket_kulit', 'kardigan', 'puffer', 'trench', 'kimono', 'rompi_rajut']) : 'none',
+      topStyle,
+      outerLayer,
       outerColor: pal.pants,
       costume: 'none',
       shirt: pal.primary,
       pattern: pick(['polos', 'polos', 'garis_h', 'garis_v', 'colorblock', 'checker', 'polkadot', 'flanel_kotak', 'camo', 'gradasi']),
       patternColor: pal.secondary,
-      num: Math.random() < 0.7 ? numVal : '',
-      backText: pick(['BLOCKY', 'HERO', 'STAR', 'NOVA', 'VIBE', 'PRO']),
-      showBackPrint: true,
+      num: showNum ? numVal : '',
+      backText: showBackPrint ? pick(['BLOCKY', 'HERO', 'STAR', 'NOVA', 'VIBE', 'PRO']) : '',
+      showBackPrint,
       numColor: '#ffffff',
       numOutline: pal.pants,
-      chestIcon: pick(['none', 'none', 'bintang', 'petir', 'hati', 'mahkota', 'api', 'roket', 'musik', 'tengkorak']),
+      chestIcon,
       bottomStyle: useHijab
         ? pick(['rok_panjang', 'celana_kulot', 'panjang', 'rok'])
         : pick(['panjang', 'pendek', 'cargo', 'training', 'jeans_sobek', 'celana_kulot', 'chino', 'jogger']),
