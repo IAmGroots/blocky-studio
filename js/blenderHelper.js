@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Blender Setup Script Generator (.py)
+   Blocky Character Studio 3D v1.0 — Blender Setup Script Generator (.py)
    Generates a self-contained Blender 3.6–4.3+ Python script that converts
    exported .GLB joint hierarchy into a zero-weight-paint Armature + clean
    Socket_* Empty controls + 4×4 Face Atlas Shader switcher!
@@ -18,7 +18,7 @@
       .join('\n');
 
     return `"""
-Blocky Character Studio 3D — Blender Auto-Rig & Face Atlas Setup Script
+Blocky Character Studio 3D v${BS.VERSION || '1.0'} — Blender Auto-Rig & Face Atlas Setup Script
 Karakter : ${charName}
 Rig Mode : ${rigMode}
 Kompatibel: Blender 3.6, 4.0, 4.1, 4.2, 4.3+

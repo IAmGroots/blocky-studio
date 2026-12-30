@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Mix & Match Face, Lip-Sync Visemes & Decals
+   Blocky Character Studio 3D v1.0 — Mix & Match Face, Lip-Sync Visemes & Decals
    ========================================================================== */
 (function (global) {
   'use strict';

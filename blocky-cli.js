@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   Blocky Character Studio 3D — Zero-Dependency AI & Video Production CLI
+   Blocky Character Studio 3D v1.0 — Zero-Dependency AI & Video Production CLI
    Usage:
      node blocky-cli.js catalog [--json]
      node blocky-cli.js create --name "Pak RT" [--preset <id>] [--face <id>] [--set "k=v,..."] [--attach "socket=...,glb=..."] [--cast cast/episode.json] [--out file.json]
@@ -309,7 +309,7 @@ function generateJsonSchema() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: 'https://blocky-character-studio.local/character.schema.json',
-    title: 'Blocky Character Studio 3D — Character & Episode Cast Schema',
+    title: `Blocky Character Studio 3D v${BS.VERSION || '1.0'} — Character & Episode Cast Schema`,
     description: 'Official JSON contract for creating validated Blocky 3D characters and episode-cast.json bundles for Three.js video production and Blender export.',
     oneOf: [
       { $ref: '#/$defs/CharacterConfig' },
@@ -328,7 +328,7 @@ function generateJsonSchema() {
         additionalProperties: false,
         required: ['version', 'cast'],
         properties: {
-          version: { type: 'integer', const: 2 },
+          version: { type: 'string', const: BS.VERSION || '1.0', description: 'Episode cast bundle version.' },
           exportedAt: { type: 'string', format: 'date-time' },
           cast: {
             type: 'object',
@@ -369,7 +369,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a.startsWith('--')) {
       const key = a.slice(2);
-      if (key === 'json' || key === 'stdin' || key === 'help') {
+      if (key === 'json' || key === 'stdin' || key === 'help' || key === 'version') {
         args[key] = true;
       } else if (i + 1 < argv.length) {
         const val = argv[++i];
@@ -428,7 +428,7 @@ function pickCharacterFromData(data, slug) {
 }
 
 function printHelp() {
-  console.log(`Blocky Character Studio 3D — CLI (Level 1 AI Access)
+  console.log(`Blocky Character Studio 3D v${BS.VERSION || '1.0'} — CLI (Level 1 AI Access)
 
 Commands:
   catalog [--json]
@@ -470,6 +470,11 @@ function main() {
   const parsed = parseArgs(process.argv.slice(2));
   const cmd = parsed._[0];
 
+  if (parsed.version || cmd === 'version' || cmd === '-v') {
+    console.log(BS.VERSION || '1.0');
+    process.exit(0);
+  }
+
   if (!cmd || parsed.help || cmd === 'help') {
     printHelp();
     process.exit(0);
@@ -485,6 +490,7 @@ function main() {
 
   if (cmd === 'catalog') {
     const catalog = {
+      version: BS.VERSION || '1.0',
       presets: BS.PRESETS.map((p) => ({ id: p.id, title: p.title, tag: p.tag })),
       facePresets: Object.keys(BS.FACE_PRESETS),
       swatches: BS.SWATCHES,
@@ -496,7 +502,7 @@ function main() {
       console.log(JSON.stringify(catalog, null, 2));
       return;
     }
-    console.log('=== BLOCKY CHARACTER STUDIO 3D — CATALOG ===');
+    console.log(`=== BLOCKY CHARACTER STUDIO 3D v${BS.VERSION || '1.0'} — CATALOG ===`);
     console.log(`Presets (${catalog.presets.length}): ${catalog.presets.map((p) => `${p.id} (${p.title})`).join(', ')}`);
     console.log(`Face Presets (${catalog.facePresets.length}): ${catalog.facePresets.join(', ')}`);
     console.log(`Sockets (${catalog.sockets.length}): ${catalog.sockets.map((s) => `${s.key} [${s.nodeName}]`).join(', ')}`);
@@ -634,14 +640,14 @@ function main() {
     if (parsed.cast) {
       const castPath = path.resolve(parsed.cast);
       fs.mkdirSync(path.dirname(castPath), { recursive: true });
-      let bundle = { version: 2, exportedAt: new Date().toISOString(), cast: {} };
+      let bundle = { version: BS.VERSION || '1.0', exportedAt: new Date().toISOString(), cast: {} };
       if (fs.existsSync(castPath)) {
         try {
           const existing = JSON.parse(fs.readFileSync(castPath, 'utf8'));
           if (existing && existing.cast && typeof existing.cast === 'object') bundle = existing;
         } catch (e) {}
       }
-      bundle.version = 2;
+      bundle.version = BS.VERSION || '1.0';
       bundle.exportedAt = new Date().toISOString();
       bundle.cast[slug] = finalCfg;
       fs.writeFileSync(castPath, JSON.stringify(bundle, null, 2) + '\n', 'utf8');

@@ -1,13 +1,15 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Interactive UI, Cast Lineup & Video Export
+   Blocky Character Studio 3D v1.0 — Interactive UI, Cast Lineup & Video Export
    ========================================================================== */
 (function (global) {
   'use strict';
 
   const BS = (global.BlockyStudio = global.BlockyStudio || {});
 
-  const STORAGE_DRAFT = 'blocky-studio-draft-v3';
-  const STORAGE_SLOTS = 'blocky-studio-slots-v2';
+  const STORAGE_DRAFT = 'blocky-studio-draft-v1';
+  const STORAGE_SLOTS = 'blocky-studio-slots-v1';
+  const LEGACY_STORAGE_DRAFT = 'blocky-studio-draft-v3';
+  const LEGACY_STORAGE_SLOTS = 'blocky-studio-slots-v2';
   const STORAGE_SCHEME = 'blocky-color-scheme';
 
   function initApp() {
@@ -81,7 +83,7 @@
       const fromHash = parseHashConfig();
       if (fromHash) return fromHash;
       try {
-        const saved = localStorage.getItem(STORAGE_DRAFT);
+        const saved = localStorage.getItem(STORAGE_DRAFT) || localStorage.getItem(LEGACY_STORAGE_DRAFT);
         if (saved) return BS.sanitizeConfig(JSON.parse(saved));
       } catch (e) {}
       return { ...BS.DEFAULT_CONFIG };
@@ -1131,7 +1133,8 @@
     const slotGrid = document.getElementById('slot-grid');
     function loadSlots() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_SLOTS) || '[]');
+        const stored = localStorage.getItem(STORAGE_SLOTS) || localStorage.getItem(LEGACY_STORAGE_SLOTS);
+        const raw = JSON.parse(stored || '[]');
         return Array.isArray(raw) ? raw : [];
       } catch (e) { return []; }
     }
@@ -1268,7 +1271,7 @@
         const key = safeSlug(s.name);
         if (!castMap[key]) castMap[key] = s.data;
       });
-      const payload = { version: 2, exportedAt: new Date().toISOString(), cast: castMap };
+      const payload = { version: BS.VERSION || '1.0', exportedAt: new Date().toISOString(), cast: castMap };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blocky-character-studio.local/character.schema.json",
-  "title": "Blocky Character Studio 3D — Character & Episode Cast Schema",
+  "title": "Blocky Character Studio 3D v1.0 — Character & Episode Cast Schema",
   "description": "Official JSON contract for creating validated Blocky 3D characters and episode-cast.json bundles for Three.js video production and Blender export.",
   "oneOf": [
     {
@@ -1090,8 +1090,9 @@
       ],
       "properties": {
         "version": {
-          "type": "integer",
-          "const": 2
+          "type": "string",
+          "const": "1.0",
+          "description": "Episode cast bundle version."
         },
         "exportedAt": {
           "type": "string",

@@ -1,4 +1,4 @@
-# Roadmap Pengembangan v3 — Blocky Character Studio 3D
+# Roadmap Pengembangan v1.1+ — Blocky Character Studio 3D
 
 Rencana peningkatan inti untuk tahap produksi video Three.js & pipeline AI (disimpan untuk eksekusi bertahap sesuai kebutuhan produksi):
 

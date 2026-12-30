@@ -1,4 +1,4 @@
-# Blocky Character Studio 3D
+# Blocky Character Studio 3D v1.0
 
 Generator karakter 3D bergaya **Blocky Chibi-Tinggi** berbasis web (*zero-build*, tanpa `npm install`) yang dirancang khusus untuk **produksi video Three.js**, **pipeline Blender**, dan **pembuatan karakter otomatis oleh AI**.
 
@@ -114,7 +114,7 @@ Detail lengkap aturan desain AI tersedia di [AI-CHARACTER-GUIDE.md](./AI-CHARACT
 ├── blocky-cli.js               # CLI zero-dependency untuk pembuatan, validasi & sync schema
 ├── character.schema.json       # JSON Schema resmi (Draft 2020-12, 98 properti)
 ├── AI-CHARACTER-GUIDE.md       # Panduan resmi pembuatan karakter oleh model AI
-├── ROADMAP.md                  # Rencana pengembangan lanjutan (v3)
+├── ROADMAP.md                  # Rencana pengembangan lanjutan (v1.1+)
 ├── preview-stylized.html       # Halaman perbandingan proporsi tubuh referensi
 ├── cast/
 │   └── episode-cast.json       # Contoh bundle multi-karakter siap pakai

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Deterministic Video Actor Animations & Lip-Sync
+   Blocky Character Studio 3D v1.0 — Deterministic Video Actor Animations & Lip-Sync
    100% time-based setTime(t) for glitch-free frame-by-frame Three.js video!
    ========================================================================== */
 (function (global) {

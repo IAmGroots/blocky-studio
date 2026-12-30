@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Universal Three.js BlockyActor Runtime
+   Blocky Character Studio 3D v1.0 — Universal Three.js BlockyActor Runtime
    Exportable directly for Three.js video production:
      const actor = BlockyStudio.createBlockyActor(THREE, config);
      actor.setTime(t);             // deterministic video frame evaluation

@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Full Video-Ready Schema, Presets & Poses
+   Blocky Character Studio 3D v1.0 — Full Video-Ready Schema, Presets & Poses
    ========================================================================== */
 (function (global) {
   'use strict';
 
   const BS = (global.BlockyStudio = global.BlockyStudio || {});
+  const VERSION = '1.0';
 
   const DEFAULT_CONFIG = {
     name: 'Karakter #11',
@@ -880,7 +881,7 @@
   function sanitizeConfig(raw) {
     const out = { ...DEFAULT_CONFIG, attachments: [] };
     if (!raw || typeof raw !== 'object') return out;
-    // Migrate legacy v1 keys gracefully
+    // Migrate legacy single-file keys (hp, handProp, face) gracefully
     if ('hp' in raw && !('hpStyle' in raw)) {
       raw.hpStyle = raw.hp ? 'klasik' : 'none';
     }
@@ -953,6 +954,7 @@
     { id: 'viseme_O', label: 'Viseme O', viseme: 'O' }
   ];
 
+  BS.VERSION = VERSION;
   BS.DEFAULT_CONFIG = DEFAULT_CONFIG;
   BS.ENUMS = ENUMS;
   BS.NUMERIC_BOUNDS = NUMERIC_BOUNDS;

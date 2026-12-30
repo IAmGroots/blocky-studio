@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Blocky Character Studio v2 — Deterministic PRNG, Bevel-Only Geometry & Textures
+   Blocky Character Studio 3D v1.0 — Deterministic PRNG, Bevel-Only Geometry & Textures
    (80-90% lighter polygon count than subdivided boxes — ideal for Three.js video!)
    ========================================================================== */
 (function (global) {

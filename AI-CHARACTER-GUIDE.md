@@ -1,4 +1,4 @@
-# AI Character Creator Guide — Blocky Character Studio 3D (Level 1)
+# AI Character Creator Guide — Blocky Character Studio 3D v1.0 (Level 1)
 
 Dokumen ini menjadi panduan resmi agar **model AI atau coding agent mana pun** (Antigravity, OpenCode, Claude Code, Codex, Gemini, dll.) bisa membuat, memvalidasi, dan memasang karakter 3D Blocky secara instan, konsisten, dan 100% bebas halusinasi opsi.
 
